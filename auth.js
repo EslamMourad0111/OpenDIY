@@ -522,6 +522,10 @@
       '<div class="od-auth-msg" role="alert"></div>';
 
     var html = head;
+    if (view === "signin") {
+      html += '<div style="margin-bottom:14px"><span style="display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;border:1px solid #ef43535c;border-radius:24px;background:#ef435314;color:inherit;padding:5px 11px;font:600 13px/1.5 system-ui"><span aria-hidden="true" style="background:#ee3346;width:7px;height:7px;border-radius:50%"></span>' +
+        (isAr ? "تسجيل دخول تجريبي · قبل الإطلاق" : "Beta login · Pre-launch") + '</span></div>';
+    }
 
     if (!sb) {
       html += '<div class="od-auth-title">' + esc(t("setupTitle")) + "</div>" +
