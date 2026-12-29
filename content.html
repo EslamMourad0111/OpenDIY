@@ -1,136 +1,117 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>المحتوى — OpenDIY | DIY EG بالعربي</title>
+  <title data-ar="المحتوى | طائرة بوينج 777X — OpenDIY" data-en="Content | Boeing 777X build — OpenDIY">DIY EG · OpenDIY</title>
   <meta name="theme-color" content="#0a0a0c">
-  <meta name="description" content="فيديوهات قناة DIY EG بالعربي، قناة المحتوى الخاصة بمنصة OpenDIY: مشاريع DIY وطائرات ريموت كنترول واختراعات بلهجة مصرية.">
+  <meta name="description" content="Watch DIY EG build a remote-controlled Boeing 777X from foam.">
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
-  <link rel="stylesheet" href="auth.css">
-  <style>
-    :root{--bg:#0a0a0c;--panel:#141419;--ink:#f4f2ec;--muted:#a7a49b;--line:#2a2a31;--red:#df1b29}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8}
-    header{padding:18px clamp(18px,5vw,56px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;background:rgba(10,10,12,.92);backdrop-filter:blur(10px);z-index:10}
-    .brand{color:var(--ink);text-decoration:none;font-weight:900;font-size:22px;letter-spacing:.02em}
-    .brand span{color:var(--red)}
-    nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-    nav a{color:var(--muted);text-decoration:none;font-weight:700}
-    nav a:hover,nav a.here{color:#fff}
-    #acct65{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;font-family:inherit}
-    main{max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,56px) 20px 80px}
-    .eyebrow{color:var(--red);font-weight:800;letter-spacing:.08em;font-size:14px}
-    h1{font-size:clamp(30px,5vw,52px);line-height:1.25;margin:6px 0 10px}
-    .lead{color:#d8d5cd;font-size:18px;max-width:760px;margin:0 0 26px}
-    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:34px}
-    .btn{display:inline-flex;align-items:center;gap:9px;border-radius:999px;padding:12px 24px;font-weight:800;text-decoration:none;border:1px solid var(--line);color:var(--ink)}
-    .btn.yt{background:var(--red);border-color:var(--red);color:#fff}
-    .btn svg{width:22px;height:22px;fill:currentColor}
-    .player{position:relative;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:18px;overflow:hidden}
-    .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-    .now{color:var(--muted);margin:14px 2px 0;font-size:15px}
-    h2{font-size:26px;margin:48px 0 18px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
-    .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;text-align:start;padding:0;color:var(--ink);font-family:inherit}
-    .card:hover{border-color:#45454f}
-    .thumb{position:relative;aspect-ratio:16/9;background:#000}
-    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-    .thumb .play{position:absolute;inset:0;display:grid;place-items:center}
-    .thumb .play span{width:58px;height:58px;border-radius:50%;background:rgba(223,27,41,.94);display:grid;place-items:center}
-    .thumb .play svg{width:24px;height:24px;fill:#fff;margin-inline-start:3px}
-    .card .meta{padding:16px 18px 18px}
-    .card h3{margin:0 0 6px;font-size:17px;line-height:1.6}
-    .card p{margin:0;color:var(--muted);font-size:14px}
-    .note{color:var(--muted);font-size:15px;margin-top:26px}
-    footer{border-top:1px solid var(--line);padding:22px clamp(18px,5vw,56px);color:var(--muted);display:flex;gap:20px;flex-wrap:wrap}
-    footer a{color:var(--muted);text-decoration:none;font-weight:700}
-  </style>
-</head>
+  <link rel="stylesheet" href="community.css?v=18.1">
+<style>
+ #main.film{max-width:1100px;width:90%;margin:auto;padding:calc(var(--head) + clamp(24px,5vh,56px)) 0 52px}
+ .film .lineup{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+ .film h1{font-size:clamp(25px,3.5vw,46px);line-height:1.28;letter-spacing:normal;margin:6px 0 0;text-transform:none}
+ .film .eyebrow{margin:0}
+ .screen{display:block;background:#080809;width:100%;aspect-ratio:16/9;border:1px solid var(--edge);border-radius:16px;box-shadow:0 12px 36px #0002}
+ .film .actions{margin:0;display:flex;flex-wrap:wrap;gap:10px}
+ .film .btn{padding:0 16px;min-height:44px;font-size:15px}
+ .film .btn svg{fill:white;stroke:none;width:23px}
+ .film .info{display:flex;gap:14px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin-top:18px}
+ .film p{margin:0;color:var(--muted);font-size:16px;line-height:1.7}
+ .film .direct{text-decoration:underline;text-underline-offset:4px;font-size:15px}
+ @media(max-width:650px){.film .actions{width:100%}.film .btn{flex:1;padding:0 8px;font-size:14px}.screen{border-radius:10px}}
+ </style></head>
+
 <body>
+  <a class="skip" href="#main" data-ar="تخطّ إلى المحتوى" data-en="Skip to content">تخطّ إلى المحتوى</a>
+
   <header>
-    <a class="brand" href="/">OPEN<span>DIY</span></a>
-    <nav>
-      <a href="/">الرئيسية</a>
-      <a href="/#projects">المشاريع</a>
-      <a href="content.html" class="here">المحتوى</a>
-      <a href="community.html">المجتمع</a>
-      <a href="about.html">عن المنصة</a>
-      <button id="acct65" data-view65="signin" type="button"><span id="acctName65">تسجيل الدخول</span></button>
+    <a class="brand" href="/" aria-label="OpenDIY">
+      <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="60 50 720 140">
+        <path transform="matrix(1,0,0,-1,128.7736,94.5889)"
+          d="M0 0C-4.89 2.824-9.78 2.824-14.671 0L-26.788-6.997C-31.678-9.821-34.124-14.057-34.124-19.704V-32.526C-34.124-38.173-31.678-42.409-26.788-45.233L-14.671-52.23C-9.78-55.054-4.89-55.054 0-52.23L12.118-45.233C17.008-42.409 19.453-38.173 19.453-32.526V-19.704C19.453-14.057 17.008-9.821 12.118-6.997ZM-16.505 37.06C-10.392 40.589-4.279 40.589 1.834 37.059L6.429 34.406V3.071L32.9-12.212 51.959-1.209V-49.764C51.959-56.823 48.902-62.117 42.789-65.646L1.834-89.29C-4.279-92.819-10.392-92.819-16.505-89.29L-57.46-65.646C-63.573-62.117-66.629-56.823-66.629-49.764V-2.466C-66.629 4.592-63.573 9.886-57.46 13.416Z"
+          fill="#18191d" fill-rule="evenodd" />
+        <g id="Removable_block">
+          <path transform="matrix(1,0,0,-1,161.6735,51.765794)" d="M0 0 19.434-11.222 0-22.444-19.434-11.222Z"
+            fill="#df1b29" />
+          <path transform="matrix(1,0,0,-1,140.55,65.918598)" d="M0 0 19.434-11.222V-33.666L0-22.444Z" fill="#df1b29" />
+          <path transform="matrix(1,0,0,-1,163.3634,77.140399)" d="M0 0 19.434 11.222V-11.222L0-22.444Z"
+            fill="#df1b29" />
+        </g>
+        <path transform="matrix(1,0,0,-1,224.0912,87.8806)"
+          d="M0 0V-31.765H16.941C28.059-31.765 33.882-25.941 33.882-15.882 33.882-5.824 28.059 0 16.941 0ZM-29.647 24.353H21.176C48.176 24.353 63.529 8.894 63.529-15.882 63.529-41.824 48.176-56.118 21.176-56.118H0V-90H-29.647Z"
+          fill="#18191d" fill-rule="evenodd" />
+        <path transform="matrix(1,0,0,-1,299.2676,63.527605)"
+          d="M0 0H81.529V-24.353H29.647V-45H75.176V-68.824H29.647V-90H82.588V-104.572L65.647-114.353H0Z"
+          fill="#18191d" />
+        <path transform="matrix(1,0,0,-1,395.6206,63.527605)"
+          d="M0 0H28.059L70.941-63.529V0H99.529V-114.353H71.471L28.588-50.824V-114.353H0Z" fill="#18191d" />
+        <path transform="matrix(1,0,0,-1,543.8559,88.93941)"
+          d="M0 0V-63.529H12.706C30.706-63.529 41.294-54 41.294-31.765 41.294-9.529 30.706 0 12.706 0ZM-29.647 15.631-12.706 25.412H13.765C50.823 25.412 72 5.824 72-31.765 72-69.353 50.823-88.941 13.765-88.941H-29.647Z"
+          fill="#df1b29" fill-rule="evenodd" />
+        <path transform="matrix(1,0,0,-1,0,240)" d="M628.562 176.472H658.209V62.119005H628.562Z" fill="#df1b29" />
+        <path transform="matrix(1,0,0,-1,667.7382,63.527605)"
+          d="M0 0H32.824L55.059-43.941 77.294 0H110.118L69.882-70.941V-104.572L52.941-114.353H40.235V-70.941Z"
+          fill="#df1b29" />
+      </svg>
+    </a>
+
+    <nav id="nav" aria-label="Primary">
+      <a href="/" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+      <a href="content.html" class="here" aria-current="page" data-ar="المحتوى" data-en="Content">المحتوى</a>
+      <a href="about.html" data-ar="عن المنصة" data-en="About">عن المنصة</a>
+      <a href="community.html#roles" data-ar="كيف تشارك" data-en="How to join">كيف تشارك</a>
+      <a href="/#projects" data-ar="أفكار مشاريع" data-en="Projects">أفكار مشاريع</a>
+      <a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a>
+      <button id="themeSwitch" type="button" aria-label="تبديل المظهر">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+        <span data-ar="المظهر الفاتح" data-en="Light mode">المظهر الفاتح</span>
+      </button>
     </nav>
+
+    <div class="tools">
+      <button id="langSwitch" type="button" dir="ltr" lang="en" aria-label="Switch to English"
+        title="Switch to English"><img src="assets/flags/us.svg" alt="" width="20" height="15">EN</button>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" /></svg>
+      </button>
+    </div>
   </header>
 
-  <main>
-    <div class="eyebrow">قناة OpenDIY على يوتيوب</div>
-    <h1>DIY EG بالعربي</h1>
-    <p class="lead">دي قناة المحتوى الخاصة بمنصة OpenDIY. هنا بنلخص مشاريع DIY بلهجة مصرية ممتعة: طائرات ومركبات ريموت كنترول واختراعات مذهلة، وكل فيديو جديد بينزل على القناة بيظهر هنا تلقائيًا في المشغل.</p>
-
-    <div class="actions">
-      <a class="btn yt" href="https://www.youtube.com/@diyeg?sub_confirmation=1" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z"/></svg>
-        اشترك في القناة
-      </a>
-      <a class="btn" href="https://www.youtube.com/@diyeg/videos" target="_blank" rel="noopener">كل الفيديوهات على يوتيوب</a>
+  <main id="main" class="film">
+    <div class="lineup">
+      <div>
+        <div class="eyebrow" dir="ltr">DIY EG · YouTube</div>
+        <h1 data-ar="صناعة طائرة بوينج 777X بالريموت" data-en="Building a remote-controlled Boeing 777X">صناعة طائرة بوينج 777X بالريموت</h1>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="https://www.youtube.com/@diyeg?sub_confirmation=1" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 4h16q4 0 4 4v8q0 4-4 4H4q-4 0-4-4V8q0-4 4-4M10 8v8l7-4z"/></svg><span data-ar="اشترك في القناة" data-en="Subscribe">اشترك في القناة</span></a>
+        <a class="btn" href="https://www.youtube.com/@diyeg/videos" target="_blank" rel="noopener noreferrer" data-ar="شاهد القناة" data-en="View channel">شاهد القناة</a>
+      </div>
     </div>
-
-    <div class="player">
-      <iframe id="ytPlayer" title="DIY EG بالعربي — أحدث فيديوهات القناة"
-        src="https://www.youtube-nocookie.com/embed/videoseries?list=UUu5lS0QbiMKh9MngqF7qVcQ&rel=0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <iframe class="screen" title="DIY EG — Boeing 777X" src="https://www.youtube-nocookie.com/embed/KdjH5uYVbls?rel=0" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="info">
+      <p data-ar="الفيديو الكامل بالعربي من DIY EG لتصنيع طائرة بالتحكم عن بُعد من الفوم الأبيض." data-en="Watch the full DIY EG build in Arabic and see how white foam becomes a remote-controlled aircraft.">الفيديو الكامل بالعربي من DIY EG لتصنيع طائرة بالتحكم عن بُعد من الفوم الأبيض.</p>
+      <a class="direct" href="https://www.youtube.com/watch?v=KdjH5uYVbls" target="_blank" rel="noopener noreferrer" data-ar="شاهد الفيديو على يوتيوب" data-en="Watch on YouTube">شاهد الفيديو على يوتيوب</a>
     </div>
-    <p class="now" id="nowPlaying">المشغل بيعرض أحدث فيديوهات القناة بالترتيب، وأي فيديو جديد هينزل هيظهر هنا لوحده.</p>
-
-    <h2>من فيديوهات القناة</h2>
-    <div class="grid">
-      <button class="card" type="button" data-video="KdjH5uYVbls" data-title="أقوى تحدي DIY | صناعة أكبر طيارة بوينج 777X ريموت كنترول من الفوم الأبيض!!">
-        <span class="thumb">
-          <img src="https://i.ytimg.com/vi/KdjH5uYVbls/hqdefault.jpg" alt="" loading="lazy">
-          <span class="play"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
-        </span>
-        <span class="meta">
-          <h3>أقوى تحدي DIY | صناعة أكبر طيارة بوينج 777X ريموت كنترول من الفوم الأبيض!!</h3>
-          <p>مشروع بناء كامل خطوة بخطوة</p>
-        </span>
-      </button>
-
-      <button class="card" type="button" data-video="TmGPWA8cuao" data-title="دي مش طيارة طبيعية دي أكبر طيارة ريموت كنترول">
-        <span class="thumb">
-          <img src="https://i.ytimg.com/vi/TmGPWA8cuao/hqdefault.jpg" alt="" loading="lazy">
-          <span class="play"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
-        </span>
-        <span class="meta">
-          <h3>دي مش طيارة طبيعية دي أكبر طيارة ريموت كنترول</h3>
-          <p>Shorts من القناة</p>
-        </span>
-      </button>
-    </div>
-
-    <p class="note">عاوز فيديو عن مشروع معين من مشاريع OpenDIY؟ اشترك في القناة وفعل الجرس، واكتبلنا في التعليقات المشروع اللي عاوز تشوفه بيتبني قدامك.</p>
   </main>
-
   <footer>
-    <span>© 2026 OpenDIY</span>
-    <a href="privacy.html">سياسة الخصوصية</a>
-    <a href="https://www.youtube.com/@diyeg" target="_blank" rel="noopener">YouTube — DIY EG بالعربي</a>
+    <div class="foot-brand">
+      <bdi>opendiy.net</bdi>
+      <span data-ar="تعلّم بالتطبيق · اصنع معًا" data-en="Learn by doing · Make together">تعلّم بالتطبيق · اصنع معًا</span>
+    </div>
+    <div class="foot-links">
+      <a href="content.html" data-ar="المحتوى" data-en="Content">المحتوى</a>
+      <a href="about.html" data-ar="عن المنصة" data-en="About">عن المنصة</a>
+      <a href="community.html#roles" data-ar="كيف تشارك" data-en="How to join">كيف تشارك</a>
+      <a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a>
+    </div>
   </footer>
 
-  <script>
-    (function () {
-      var player = document.getElementById("ytPlayer");
-      var now = document.getElementById("nowPlaying");
-      document.querySelectorAll("[data-video]").forEach(function (card) {
-        card.addEventListener("click", function () {
-          var id = card.getAttribute("data-video");
-          player.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
-          now.textContent = "بيشتغل دلوقتي: " + card.getAttribute("data-title");
-          player.scrollIntoView({ behavior: "smooth", block: "center" });
-        });
-      });
-    })();
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
-  <script src="auth.js"></script>
+  <script src="community.js?v=18.1"></script>
 </body>
+
 </html>
+
