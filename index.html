@@ -2,21 +2,94 @@
 <html data-pages lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="19.0">
+<meta name="version" content="18.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OpenDIY — ورشة تفاعلية ثلاثية الأبعاد</title>
 <meta name="theme-color" content="#0a0a0c">
 <meta name="description" content="Take ten machines apart in 3D. Inspect the suspension of an RC buggy, follow a robot arm and draw with a kinetic sand table.">
 <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
-<link rel="stylesheet" href="workshop.css?v=19.0">
+<link rel="stylesheet" href="workshop.css?v=18.1">
 <link rel="stylesheet" href="auth.css">
-<style>#root{display:contents}.sort19{max-width:100%;font-size:14px}.lesson progress{display:block;width:100%;height:6px;margin:10px 0;accent-color:var(--r)}</style></head>
+</head>
 <body>
 <noscript><p>فعّل JavaScript لعرض الورشة. <a href="community.html#waitlist">قائمة الانتظار</a></p></noscript>
-<div id="root"></div>
+<header>
+<button class="brand" aria-label="OpenDIY home" data-action="home"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="60 50 720 140"><path transform="matrix(1,0,0,-1,128.7736,94.5889)" d="M0 0C-4.89 2.824-9.78 2.824-14.671 0L-26.788-6.997C-31.678-9.821-34.124-14.057-34.124-19.704V-32.526C-34.124-38.173-31.678-42.409-26.788-45.233L-14.671-52.23C-9.78-55.054-4.89-55.054 0-52.23L12.118-45.233C17.008-42.409 19.453-38.173 19.453-32.526V-19.704C19.453-14.057 17.008-9.821 12.118-6.997ZM-16.505 37.06C-10.392 40.589-4.279 40.589 1.834 37.059L6.429 34.406V3.071L32.9-12.212 51.959-1.209V-49.764C51.959-56.823 48.902-62.117 42.789-65.646L1.834-89.29C-4.279-92.819-10.392-92.819-16.505-89.29L-57.46-65.646C-63.573-62.117-66.629-56.823-66.629-49.764V-2.466C-66.629 4.592-63.573 9.886-57.46 13.416Z" fill="#18191d" fill-rule="evenodd"/><g id="Removable_block"><path transform="matrix(1,0,0,-1,161.6735,51.765794)" d="M0 0 19.434-11.222 0-22.444-19.434-11.222Z" fill="#df1b29"/><path transform="matrix(1,0,0,-1,140.55,65.918598)" d="M0 0 19.434-11.222V-33.666L0-22.444Z" fill="#df1b29"/><path transform="matrix(1,0,0,-1,163.3634,77.140399)" d="M0 0 19.434 11.222V-11.222L0-22.444Z" fill="#df1b29"/></g><path transform="matrix(1,0,0,-1,224.0912,87.8806)" d="M0 0V-31.765H16.941C28.059-31.765 33.882-25.941 33.882-15.882 33.882-5.824 28.059 0 16.941 0ZM-29.647 24.353H21.176C48.176 24.353 63.529 8.894 63.529-15.882 63.529-41.824 48.176-56.118 21.176-56.118H0V-90H-29.647Z" fill="#18191d" fill-rule="evenodd"/><path transform="matrix(1,0,0,-1,299.2676,63.527605)" d="M0 0H81.529V-24.353H29.647V-45H75.176V-68.824H29.647V-90H82.588V-104.572L65.647-114.353H0Z" fill="#18191d"/><path transform="matrix(1,0,0,-1,395.6206,63.527605)" d="M0 0H28.059L70.941-63.529V0H99.529V-114.353H71.471L28.588-50.824V-114.353H0Z" fill="#18191d"/><path transform="matrix(1,0,0,-1,543.8559,88.93941)" d="M0 0V-63.529H12.706C30.706-63.529 41.294-54 41.294-31.765 41.294-9.529 30.706 0 12.706 0ZM-29.647 15.631-12.706 25.412H13.765C50.823 25.412 72 5.824 72-31.765 72-69.353 50.823-88.941 13.765-88.941H-29.647Z" fill="#df1b29" fill-rule="evenodd"/><path transform="matrix(1,0,0,-1,0,240)" d="M628.562 176.472H658.209V62.119005H628.562Z" fill="#df1b29"/><path transform="matrix(1,0,0,-1,667.7382,63.527605)" d="M0 0H32.824L55.059-43.941 77.294 0H110.118L69.882-70.941V-104.572L52.941-114.353H40.235V-70.941Z" fill="#df1b29"/></svg></button>
+<nav id="nav"><button class="here" data-action="home">Home</button><button data-action="projects">Projects</button><button data-action="workshop">3D Workshop</button><button data-action="market">Marketplace</button><button data-action="diy">DIY</button><button data-action="about">About</button><a class="contentLink" href="/content.html">Content</a><button data-view65="wait" id="joinMobile65"></button><button data-view65="signup" id="signup65"></button><button id="themeSwitch"></button></nav>
+<div class="tools"><button id="join65" data-view65="wait"></button><button id="acct65" data-view65="signin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="acctName65"></span></button><button id="langSwitch" dir="ltr" lang="ar" aria-label="التبديل إلى العربية"><img src="/assets/flags/sa.svg" alt="">AR</button><button data-action="search" aria-label="Search projects" data-icon="search"></button><span class="divider"></span><button data-action="saved" aria-label="Saved projects"><i data-icon="save"></i><span>Saved</span><b id="badge" hidden></b></button><button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu" data-action="menu" data-icon="menu"></button></div>
+</header>
+<main>
+<div id="story">
+<section class="scene" aria-label="Project showcase">
+ <div class="main">
+   <div class="art" id="art">
+    <div id="dial" aria-hidden="true"></div>
+    <div id="product"></div>
+    <div id="viewer" inert>
+     <canvas tabindex="0" aria-label="3D model. Drag to rotate or use the arrow keys."></canvas>
+     <div class="viewerTools">
+      <button data-action="out" aria-label="Zoom out" data-icon="minus"></button>
+      <button data-action="in" aria-label="Zoom in" data-icon="plus"></button>
+      <button data-action="reset" aria-label="Reset camera" data-icon="reset"></button>
+      <button data-action="expand" aria-label="Expand viewer" data-icon="full"></button>
+      <button data-action="share" aria-label="Share this view" data-icon="share"></button>
+     </div>
+     <span id="drag"><i data-icon="orbit"></i> Drag to rotate</span>
+    </div>
+   </div>
+   <div id="intro" class="copy">
+    <div id="cat" class="eyebrow"></div>
+    <h1></h1>
+    <p id="desc"></p>
+    <div class="actions"><button data-action="workshop" class="btn primary"><i data-icon="cube"></i>Explore in 3D</button><button class="btn" data-action="notes"><i data-icon="notes"></i>Project notes</button></div>
+   </div>
+   <div id="lab" class="copy" inert>
+    <div class="eyebrow">3D Workshop</div>
+    <h2 id="modelName"></h2>
+    <div id="steptext" aria-live="polite"></div>
+    <div id="sandControls" hidden><select id="sandPattern" aria-label="Sand pattern"><option>Rosette</option><option>Spiral</option><option>Orbit</option></select><button class="btn" id="trace">Draw</button><input type="range" min="0" max="1000" value="1000" aria-label="Drawing progress" id="sandProgress"></div>
+    <div class="actions"><button id="play" class="btn primary" data-action="play"></button><button class="btn" data-action="notes"><i data-icon="notes"></i>Project notes</button></div>
+    <button class="back" data-action="home">Back to showcase</button>
+   </div>
+ </div>
+ <div class="rail">
+   <div id="browse">
+    <button data-action="journey" class="scrollcue"><i class="mouse"></i><span>Scroll on model</span></button>
+    <div id="strip" aria-label="Choose a project"></div>
+    <div class="paging"><div class="counter"><strong>01</strong><span>/</span>10</div><button class="circle" aria-label="Previous project" data-action="prev" data-icon="prev"></button><button class="circle" aria-label="Next project" data-action="next" data-icon="next"></button></div>
+   </div>
+   <div id="timeline" inert>
+    <div class="progress"><div class="scale"><span>Exploded view</span><output id="pct" for="split">0%</output></div><input id="split" type="range" aria-label="Exploded view" min="0" max="1000" value="0"></div>
+    <div id="steps"></div>
+    <button class="all" data-action="projects"><i data-icon="grid"></i> All projects</button>
+   </div>
+ </div>
+</section>
+</div>
+<section id="projects">
+ <div class="libraryHead">
+  <div><div class="eyebrow">Workshop index</div><h2>Project library</h2></div>
+  <div id="filters"><label class="field"><i data-icon="search"></i><input id="query" type="search" placeholder="Search projects" aria-label="Filter projects"></label><select id="category" aria-label="Category"></select></div>
+ </div>
+ <div class="catalog">
+  <div class="preview"><button id="peek" aria-label="Open featured project"></button><div class="peekfooter"><span id="peektitle"></span><button class="btn primary" id="openpreview"><i data-icon="cube"></i>Explore in 3D</button></div></div>
+  <div id="rows"></div>
+ </div>
+</section>
+<section class="hub" id="diy"></section><section class="hub" id="market"></section><footer><button data-action="home" class="bottomBrand" aria-label="OpenDIY home"></button><button data-action="about">About OpenDIY</button>
+  <a class="communityLink" href="/community.html">Community</a>
+  <a class="communityLink" href="/content.html">Content — DIY EG</a>
+  <div class="credits" role="group" aria-label="OpenDIY credits">
+    <span class="credit-title">Powered by</span>
+    <span class="by"><strong>Mohamed Heikal</strong><span>Industrial Designer</span></span>
+    <span class="by"><strong>Eslam Murad</strong><span>Web Developer</span></span>
+  </div>
+</footer>
+</main><div id="warn65" role="alert"></div>
+<dialog aria-labelledby="modalTitle"><button class="close circle" aria-label="Close" data-action="close" data-icon="close"></button><article></article></dialog>
 <script src="js/three.min.js"></script>
-<script src="react-workshop.js?v=21"></script>
+<script src="workshop.js?v=18.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="auth.js?v=21"></script>
+<script src="auth.js"></script>
 </body></html>
