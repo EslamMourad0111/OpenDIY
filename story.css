@@ -20,3 +20,21 @@
 @media(max-width:800px),(max-height:610px),(prefers-reduced-motion:reduce){.storyTrack{height:auto;padding-top:var(--head)}.storyFrame{position:relative;top:0;height:auto;min-height:calc(100svh - var(--head))}#showcase{min-height:380px}}
 @media(max-width:800px){.storyFrame{grid-template-columns:100%;grid-template-rows:auto auto auto;padding-block:18px}.chapterBar button{font-size:13px;text-align:center;padding:12px 0}.storyLinks{margin-top:13px;font-size:13px}.storyLinks .btn{font-size:13px;padding:0 12px;height:44px}#showcase{min-height:0;height:clamp(238px,37svh,410px)}.narrative :is(h1,h2),[dir=rtl] .narrative :is(h1,h2){font-size:clamp(33px,7.2vw,48px);margin:10px 0}.narrative p{font-size:15px;line-height:1.66}#showcase span,#showcase figcaption{font-size:11px}#showcase figcaption{bottom:1%}}
 @media(max-width:540px){.paths{grid-template-columns:1fr}}
+.audienceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(30px,5vw,100px);align-items:start}
+.audienceGrid details{border-top:1px solid var(--line)}
+.audienceGrid summary{display:flex;align-items:center;gap:13px;list-style:none;cursor:pointer;padding:21px 0;font-weight:700;line-height:1.5;font-size:clamp(16px,1.4vw,22px)}
+.audienceGrid summary::-webkit-details-marker{display:none}
+.audienceGrid summary small{font:var(--mono);color:var(--muted)}
+.audienceGrid summary:after{content:'+';margin-inline-start:auto;color:var(--r);font-size:24px}
+.audienceGrid details[open] summary:after{content:'−'}
+.audienceGrid details[open] summary,.audienceGrid summary:hover{color:var(--r)}
+.examplePath{display:flex;align-items:center;gap:18px;margin-bottom:24px}
+.examplePath h3{font-size:21px;line-height:1.55}.examplePath p{color:var(--muted);line-height:1.75;margin:10px 0 19px}
+.examplePath img{width:28%;background:#101114;border-radius:12px;object-fit:contain;aspect-ratio:1.15}
+.examplePath a.btn{white-space:normal;height:auto;min-height:45px;padding:10px 16px}
+@media(min-width:901px){.audienceGrid{display:block;position:relative;padding-inline-end:54%;min-height:445px}.examplePath{position:absolute;inset-inline-end:0;top:0;width:49%;box-sizing:border-box;display:block;padding:26px;border-radius:16px;background:var(--tile);border:1px solid var(--line)}.examplePath img{position:absolute;inset-inline-end:24px;bottom:16px;width:104px}.examplePath>div{padding-bottom:4px}.examplePath a.btn{max-width:calc(100% - 120px);margin-top:16px}.audienceGrid:has(details[open]){min-height:460px}}
+@media(max-width:900px){.audienceGrid{display:block}.audienceGrid summary{padding:16px 0}}
+@media(max-width:540px){.examplePath{align-items:start}.examplePath img{width:23%}}
+
+@media(min-width:901px){.audienceGrid:not(:has(details[open])):after{content:"";position:absolute;inset-inline-end:0;top:0;width:46%;height:100%;background:#101114 url("assets/images/robot-arm.webp") center/contain no-repeat;border-radius:16px}}
+@media(prefers-reduced-motion:no-preference){details[open] .examplePath{animation:showPath .35s ease-out}@keyframes showPath{from{opacity:0;transform:translateY(10px)}}}
