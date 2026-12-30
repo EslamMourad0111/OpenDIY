@@ -15,18 +15,50 @@ const fail=t('تعذّر الاتصال بالاستوديو. راجع إعدا�
 const cfg=window.OPENDIY_SUPABASE
 const sb=window.supabase?.createClient(cfg.url,cfg.anonKey)
 const table=()=>sb.from('maker_studios')
-async function compress(file,cover){
+async function compress(file,cover,avatar=false){
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000)throw Error()
  const im=await createImageBitmap(file)
  const c=document.createElement('canvas')
- c.width=cover?1440:720;c.height=cover?480:450
+ c.width=avatar?384:cover?1440:720;c.height=avatar?384:cover?480:450
  const s=Math.max(c.width/im.width,c.height/im.height)
  c.getContext('2d').drawImage(im,(c.width-im.width*s)/2,(c.height-im.height*s)/2,im.width*s,im.height*s)
  im.close()
  return c.toDataURL('image/jpeg',.76)
 }
 function Photo({src}){return typeof src==='string'&&src.startsWith('data:image/jpeg;base64,')?<img alt="" src={src}/>:null}
-function Studio({user,initial,name}){
+function Avatar({user,name,initial}){
+ const [saved,setSaved]=useState(initial),[draft,setDraft]=useState(undefined)
+ const [busy,setBusy]=useState(false),[status,setStatus]=useState('')
+ const image=draft===undefined?saved:draft
+ const label=t('تغيير الصورة الشخصية','Change profile photo')
+ async function choose(e){
+  const file=e.target.files[0];e.target.value=''
+  if(!file)return
+  setBusy(true);setStatus('')
+  try{setDraft(await compress(file,false,true))}
+  catch{setStatus(t('اختار صورة JPG أو PNG أو WebP حتى ١٠ ميجا','Select a JPG, PNG or WebP up to 10 MB'))}
+  finally{setBusy(false)}
+ }
+ async function commit(){
+  setBusy(true)
+  try{
+   const r=await sb.from('profiles').upsert({id:user.id,avatar_url:draft},{onConflict:'id',defaultToNull:false}).select('avatar_url').single()
+   if(r.error||r.data.avatar_url!==draft)throw Error()
+   setSaved(draft);setDraft(undefined);setStatus(t('تم حفظ الصورة الشخصية','Profile photo saved'))
+  }catch{setStatus(t('تعذّر حفظ الصورة. حاول مرة أخرى.','Could not save your photo. Try again.'))}
+  finally{setBusy(false)}
+ }
+ return <div className="portrait">
+ <input hidden type="file" id="avatar" accept="image/jpeg,image/png,image/webp" onChange={choose}/>
+ <button type="button" disabled={busy} className="pickFace" onClick={()=>document.getElementById('avatar').click()}>
+ <span className="face">{image&&/^(data:image\/jpeg;base64,|https:\/\/)/i.test(image)?<img src={image} alt="" referrerPolicy="no-referrer"/>:Array.from(name)[0]}
+ <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></span>
+ <span>{label}</span></button>
+ {draft!==undefined?<div><button type="button" className="saveFace" disabled={busy} onClick={commit}>{draft?t('حفظ الصورة','Save photo'):t('تأكيد الحذف','Confirm removal')}</button> <button type="button" disabled={busy} onClick={()=>{setDraft(undefined);setStatus('')}}>{t('إلغاء','Cancel')}</button></div>:saved&&<button type="button" onClick={()=>{setDraft(null);setStatus('')}}>{t('حذف الصورة','Remove photo')}</button>}
+ <div role="status">{busy?t('لحظات…','Working…'):status}</div>
+ </div>
+}
+function Studio({user,initial,name,avatar}){
  const [doc,setDoc]=useState(initial),[edit,setEdit]=useState(null),[busy,setBusy]=useState(false),[error,msg]=useState('')
  const p=doc?.portfolio||{projects:[],name,bio:''}
  async function save(next){
@@ -51,9 +83,7 @@ function Studio({user,initial,name}){
  return <View style={{gap:18}}>
  <View style={row}>{home}<a href="courses.html">{t("الكورسات","Courses")}</a><a href="help.html">{t("المساعدة","Help")}</a><a href={'?lang='+t('en','ar')}>{t('EN','AR')}</a><button onClick={async()=>{if((await sb.auth.signOut()).error)msg(fail)}}>{t('خروج','Sign out')}</button></View>
  <div className="cover"><Photo src={p.cover}/><input hidden id="cover" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>pick(e,true)}/><button disabled={locked} onClick={()=>document.getElementById('cover').click()}>{t('تغيير الغلاف','Change cover')}</button></div>
- <View style={{...row,paddingInline:16,marginTop:-54}}>
- <Text style={{backgroundColor:'#c8102e',borderRadius:50,borderWidth:4,borderColor:'var(--panel)',color:'white',width:94,lineHeight:86,textAlign:'center',fontSize:36,fontWeight:'bold'}}>{Array.from(p.name)[0]}</Text>
- </View>
+ <Avatar user={user} name={p.name} initial={avatar}/>
  <View style={row}><Text accessibilityRole="header" style={{fontSize:32,fontWeight:'bold',color:'inherit',flexShrink:1,overflowWrap:'anywhere'}}>{p.name}</Text><button disabled={locked} onClick={()=>setEdit({profile:true})}>{t('تعديل الملف','Edit profile')}</button></View>
  {p.bio&&<p style={{overflowWrap:'anywhere'}}>{p.bio}</p>}
  <View style={row}><h2>{t('مشاريعي','My projects')} · {p.projects.length}</h2>
@@ -81,10 +111,10 @@ async function boot(){
  sb.auth.onAuthStateChange((event,s)=>{if(!s||s.user.id!==user.id)location.replace('./')})
  const r=await table().select().eq('owner',user.id).maybeSingle()
  if(r.error){
- const result=await sb.from('profiles').select('display_name').eq('id',user.id).maybeSingle()
+ const result=await sb.from('profiles').select('display_name,avatar_url').eq('id',user.id).maybeSingle()
  const display=result.data?.display_name||user.user_metadata?.full_name||'Maker'
  return root.render(<><View style={row}>{home}<a href="courses.html">{t('الكورسات','Courses')}</a><button onClick={()=>sb.auth.signOut()}>{t('خروج','Sign out')}</button></View>
- <h1>{t('ملفي الشخصي','My profile')}</h1>
+ <h1 style={{marginBottom:60}}>{t('ملفي الشخصي','My profile')}</h1><Avatar user={user} name={display} initial={result.data?.avatar_url}/>
  <form onSubmit={async e=>{
  e.preventDefault()
  const f=e.currentTarget, display_name=f.elements.display.value.trim()
@@ -95,7 +125,7 @@ async function boot(){
  <button>{t('حفظ','Save')}</button> <output role="status"/></form>
  <p>{t('الغلاف والمشاريع الشخصية غير متاحين حاليًا.','Covers and personal projects are currently unavailable.')}</p></>)
  }
- const profile=await sb.from('profiles').select('display_name').eq('id',user.id).maybeSingle()
- root.render(<Studio initial={r.data} user={user} name={profile.data?.display_name||user.user_metadata?.full_name||'Maker'}/>)
+ const profile=await sb.from('profiles').select('display_name,avatar_url').eq('id',user.id).maybeSingle()
+ root.render(<Studio avatar={profile.data?.avatar_url} initial={r.data} user={user} name={profile.data?.display_name||user.user_metadata?.full_name||'Maker'}/>)
 }
 boot().catch(()=>root.render(<>{home}<p>{fail}</p></>))
