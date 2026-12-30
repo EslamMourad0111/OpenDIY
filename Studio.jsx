@@ -26,7 +26,7 @@ async function compress(file,cover,avatar=false){
  return c.toDataURL('image/jpeg',.76)
 }
 function Photo({src}){return typeof src==='string'&&src.startsWith('data:image/jpeg;base64,')?<img alt="" src={src}/>:null}
-function Avatar({user,name,initial}){
+function Avatar({user,name,initial,persist,locked=false}){
  const [saved,setSaved]=useState(initial),[draft,setDraft]=useState(undefined)
  const [busy,setBusy]=useState(false),[status,setStatus]=useState('')
  const image=draft===undefined?saved:draft
@@ -42,19 +42,18 @@ function Avatar({user,name,initial}){
  async function commit(){
   setBusy(true)
   try{
-   const r=await sb.from('profiles').upsert({id:user.id,avatar_url:draft},{onConflict:'id',defaultToNull:false}).select('avatar_url').single()
-   if(r.error||r.data.avatar_url!==draft)throw Error()
+   if(!persist||!(await persist(draft)))throw Error()
    setSaved(draft);setDraft(undefined);setStatus(t('تم حفظ الصورة الشخصية','Profile photo saved'))
   }catch{setStatus(t('تعذّر حفظ الصورة. حاول مرة أخرى.','Could not save your photo. Try again.'))}
   finally{setBusy(false)}
  }
  return <div className="portrait">
  <input hidden type="file" id="avatar" accept="image/jpeg,image/png,image/webp" onChange={choose}/>
- <button type="button" disabled={busy} className="pickFace" onClick={()=>document.getElementById('avatar').click()}>
+ <button type="button" disabled={busy||locked} className="pickFace" onClick={()=>document.getElementById('avatar').click()}>
  <span className="face">{image&&/^(data:image\/jpeg;base64,|https:\/\/)/i.test(image)?<img src={image} alt="" referrerPolicy="no-referrer"/>:Array.from(name)[0]}
  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></span>
  <span>{label}</span></button>
- {draft!==undefined?<div><button type="button" className="saveFace" disabled={busy} onClick={commit}>{draft?t('حفظ الصورة','Save photo'):t('تأكيد الحذف','Confirm removal')}</button> <button type="button" disabled={busy} onClick={()=>{setDraft(undefined);setStatus('')}}>{t('إلغاء','Cancel')}</button></div>:saved&&<button type="button" onClick={()=>{setDraft(null);setStatus('')}}>{t('حذف الصورة','Remove photo')}</button>}
+ {draft!==undefined?<div><button type="button" className="saveFace" disabled={busy||locked} onClick={commit}>{draft?t('حفظ الصورة','Save photo'):t('تأكيد الحذف','Confirm removal')}</button> <button type="button" disabled={busy||locked} onClick={()=>{setDraft(undefined);setStatus('')}}>{t('إلغاء','Cancel')}</button></div>:saved&&<button type="button" onClick={()=>{setDraft(null);setStatus('')}}>{t('حذف الصورة','Remove photo')}</button>}
  <div role="status">{busy?t('لحظات…','Working…'):status}</div>
  </div>
 }
@@ -69,7 +68,7 @@ function Studio({user,initial,name,avatar}){
  const q=doc?table().update({portfolio:next,revision:doc.revision+1}).eq('owner',user.id).eq('revision',doc.revision):table().insert({owner:user.id,portfolio:next})
  const res=await q.select().single()
  if(res.error)throw Error()
- setDoc(res.data);setEdit(null)
+ setDoc(res.data);setEdit(null);return res.data.portfolio.avatar===next.avatar
  }catch{msg(t('لم يتم الحفظ. راجع الاتصال وحدّث الصفحة لو فتحت حسابك في جهاز تاني.','Save failed. Check connection or reload if another session made changes.'))}finally{setBusy(false)}
  }
  async function pick(e,cover){
@@ -83,7 +82,7 @@ function Studio({user,initial,name,avatar}){
  return <View style={{gap:18}}>
  <View style={row}>{home}<a href="courses.html">{t("الكورسات","Courses")}</a><a href="help.html">{t("المساعدة","Help")}</a><a href={'?lang='+t('en','ar')}>{t('EN','AR')}</a><button onClick={async()=>{if((await sb.auth.signOut()).error)msg(fail)}}>{t('خروج','Sign out')}</button></View>
  <div className="cover"><Photo src={p.cover}/><input hidden id="cover" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>pick(e,true)}/><button disabled={locked} onClick={()=>document.getElementById('cover').click()}>{t('تغيير الغلاف','Change cover')}</button></div>
- <Avatar user={user} name={p.name} initial={avatar}/>
+ <Avatar user={user} name={p.name} locked={locked} initial={Object.hasOwn(p,"avatar")?p.avatar:avatar} persist={value=>save({...p,avatar:value})}/>
  <View style={row}><Text accessibilityRole="header" style={{fontSize:32,fontWeight:'bold',color:'inherit',flexShrink:1,overflowWrap:'anywhere'}}>{p.name}</Text><button disabled={locked} onClick={()=>setEdit({profile:true})}>{t('تعديل الملف','Edit profile')}</button></View>
  {p.bio&&<p style={{overflowWrap:'anywhere'}}>{p.bio}</p>}
  <View style={row}><h2>{t('مشاريعي','My projects')} · {p.projects.length}</h2>
@@ -114,7 +113,7 @@ async function boot(){
  const result=await sb.from('profiles').select('display_name,avatar_url').eq('id',user.id).maybeSingle()
  const display=result.data?.display_name||user.user_metadata?.full_name||'Maker'
  return root.render(<><View style={row}>{home}<a href="courses.html">{t('الكورسات','Courses')}</a><button onClick={()=>sb.auth.signOut()}>{t('خروج','Sign out')}</button></View>
- <h1 style={{marginBottom:60}}>{t('ملفي الشخصي','My profile')}</h1><Avatar user={user} name={display} initial={result.data?.avatar_url}/>
+ <h1 style={{marginBottom:60}}>{t('ملفي الشخصي','My profile')}</h1>
  <form onSubmit={async e=>{
  e.preventDefault()
  const f=e.currentTarget, display_name=f.elements.display.value.trim()
