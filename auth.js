@@ -594,6 +594,10 @@
   }
 
   function openModal(view) {
+    if(currentUser && (!view || view === "profile")) {
+      location.assign("profile.html?lang="+lang());
+      return;
+    }
     ensureModal();
     render(view || (currentUser ? "profile" : "signin"));
     overlay.classList.add("open");

@@ -6,17 +6,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OpenDIY — ورشة تفاعلية ثلاثية الأبعاد</title>
 <meta name="theme-color" content="#0a0a0c">
-<meta name="description" content="Take ten machines apart in 3D. Inspect the suspension of an RC buggy, follow a robot arm and draw with a kinetic sand table.">
+<meta name="description" content="Take five machines apart in 3D. Inspect the suspension of an RC buggy, follow a robot arm and draw with a kinetic sand table.">
 <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
 <link rel="stylesheet" href="workshop.css?v=19.0">
 <link rel="stylesheet" href="auth.css?v=22">
-<style>#root{display:contents}.sort19{max-width:100%;font-size:14px}.lesson progress{display:block;width:100%;height:6px;margin:10px 0;accent-color:var(--r)}</style></head>
+<style>#root{display:contents}.sort19{max-width:100%;font-size:14px}.lesson progress{display:block;width:100%;height:6px;margin:10px 0;accent-color:var(--r)}
+html[lang=ar] .helpEn,html[lang=en] .helpAr,#intro #cat{display:none!important}
+#intro .welcome{grid-area:auto;font-size:clamp(13px,1.15vw,17px);line-height:1.5;font-weight:700;margin:12px 0;color:inherit}
+#intro .welcome b{color:var(--r);display:block;font-size:13px;margin-bottom:4px}
+#intro .welcome span{display:block}
+#nav{overflow-y:auto;max-height:calc(100dvh - 70px)}
+@media(min-width:1100px){header #nav{gap:clamp(8px,1vw,18px)}header #nav button{font-size:clamp(11px,.87vw,14px);white-space:nowrap}}
+@media(max-width:700px){#intro h1{font-size:clamp(30px,9vw,44px)}#intro .welcome{width:100%;text-align:center}}
+@media(min-width:1201px){header #nav{overflow:visible;gap:clamp(8px,.85vw,19px)}header #nav button{font-size:clamp(12px,.91vw,15px)}}
+@media(min-width:1201px) and (max-width:1480px){header{padding-inline:2%}header .brand svg{width:120px}header .tools{gap:6px}}
+</style></head>
 <body>
 <noscript><p>فعّل JavaScript لعرض الورشة. <a href="community.html#waitlist">قائمة الانتظار</a></p></noscript>
 <div id="root"></div>
 <script src="js/three.min.js"></script>
-<script src="react-workshop.js?v=22"></script>
+<script src="react-workshop.js?v=24"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="auth.js?v=22"></script>
-</body></html>
+<script src="auth.js?v=24"></script>
+<script>
+function welcome(){
+const cat=document.querySelector('#intro #cat');
+if(!cat)return;
+const el=document.createElement('div');el.className='welcome';
+el.innerHTML='<div class="helpAr"><b>مجتمع OpenDIY</b><span>استكشف المجسّمات واتعلّم تصنع مشروعك بنفسك</span></div><div class="helpEn"><b>OpenDIY Community</b><span>Explore interactive models and learn to build your own.</span></div>';
+cat.before(el)
+}
+window.addEventListener('load',welcome)
+</script></body></html>

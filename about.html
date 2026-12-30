@@ -12,7 +12,20 @@
     content="تعرّف على OpenDIY: مجتمع مبنيّ على المصدر المفتوح وتعلّم بالتطبيق وروح «افعلها بنفسك»، يجمع المتعلّمين والمشترين والصنّاع حول أفكار حقيقية.">
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
   <link rel="stylesheet" href="community.css?v=18.1">
-</head>
+<style>
+main .page-hero{background:var(--surface);padding-top:calc(var(--head) + 48px)}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
+.intro figure{margin:0;background:#101114;border-radius:18px;overflow:hidden}
+.intro img{display:block;width:100%;height:clamp(210px,30vw,460px);object-fit:contain}
+.intro figcaption{padding:16px 22px;color:#fff;font:var(--mono);border-top:1px solid #ffffff33}
+.faq{max-width:940px;margin:auto;padding:35px var(--pad) 80px}
+.faq details{border-bottom:1px solid var(--line);padding:22px 0}
+.faq summary{cursor:pointer;font-weight:bold;font-size:18px}
+.faq p{color:var(--muted);line-height:1.85;margin:16px 0}
+.faq a{color:var(--r);text-decoration:underline}
+#query{display:block;width:100%;max-width:680px;background:var(--tile);border:1px solid var(--edge);color:inherit;padding:16px;font:inherit;border-radius:10px;margin-top:10px}
+@media(max-width:800px){.intro{grid-template-columns:1fr}}
+</style><style>@media(min-width:961px) and (max-width:1350px){header nav{gap:1vw}header nav a{font-size:13px}header{padding-inline:3%}}</style></head>
 
 <body>
   <a class="skip" href="#main" data-ar="تخطّ إلى المحتوى" data-en="Skip to content">تخطّ إلى المحتوى</a>
@@ -50,11 +63,12 @@
 
     <nav id="nav" aria-label="Primary">
       <a href="/" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+      <a href="courses.html" data-ar="الكورسات" data-en="Courses">الكورسات</a>
       <a href="content.html" data-ar="المحتوى" data-en="Content">المحتوى</a>
-      <a href="about.html" class="here" data-ar="عن المنصة" data-en="About">عن المنصة</a>
+      <a href="about.html" class="here" data-ar="عن مجتمع OpenDIY" data-en="About">عن مجتمع OpenDIY</a>
       <a href="community.html#roles" data-ar="كيف تشارك" data-en="How to join">كيف تشارك</a>
       <a href="/#projects" data-ar="أفكار مشاريع" data-en="Projects">أفكار مشاريع</a>
-      <a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a>
+      <a href="help.html" data-ar="المساعدة" data-en="Help">المساعدة</a><a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a>
       <button id="themeSwitch" type="button" aria-label="تبديل المظهر">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
         <span data-ar="المظهر الفاتح" data-en="Light mode">المظهر الفاتح</span>
@@ -71,13 +85,13 @@
   </header>
 
   <main id="main" class="about-page">
-<section class="page-hero"><div class="eyebrow" data-ar="عن OpenDIY · قبل الإطلاق" data-en="About OpenDIY · Pre-launch">عن OpenDIY · قبل الإطلاق</div><h1  data-ar="من أول قطعة إلى مشروع كامل" data-en="From the first part to a finished build">من أول قطعة إلى مشروع كامل</h1><p  data-ar="OpenDIY ورشة تفاعلية وسوق قيد التجهيز للمنتجات الملموسة. اكتشف كيف يعمل المنتج، وتعلّم صنعه، أو شارك في تصنيعه وبيعه." data-en="OpenDIY is an interactive workshop and an upcoming marketplace for physical products. See how a product works, learn to build it, or help make and sell it.">OpenDIY ورشة تفاعلية وسوق قيد التجهيز للمنتجات الملموسة. اكتشف كيف يعمل المنتج، وتعلّم صنعه، أو شارك في تصنيعه وبيعه.</p><div class="actions"><a class="btn primary" href="/?waitlist=1" data-ar="انضم لقائمة الانتظار" data-en="Join the waitlist">انضم لقائمة الانتظار</a><a class="btn" href="/#projects" data-ar="جرّب الورشة" data-en="Explore the workshop">جرّب الورشة</a></div></section>
+<section class="page-hero intro"><div><div class="eyebrow" data-ar="عن OpenDIY · قبل الإطلاق" data-en="About OpenDIY · Pre-launch">عن OpenDIY · قبل الإطلاق</div><h1  data-ar="فكّها. افهمها. اصنعها." data-en="Take it apart. Build it yourself.">فكّها. افهمها. اصنعها.</h1><p  data-ar="مجتمع OpenDIY بيجمع المتعلّمين والمصممين والصنّاع حول مشاريع حقيقية. إزاي ذراع روبوت بيمسك قطعة صغيرة؟ في ورشة OpenDIY تقدر تفكّ النموذج وتستكشف كل مفصل، وبعدها تفتح دليل التنفيذ وتبدأ مشروعك. السوق قسم فرعي داخل المجتمع هيجمع الصنّاع والمورّدين مع كل شخص عايز يشتري طقم تجميع أو منتج جاهز." data-en="OpenDIY is a community of learners, designers and makers. How does a robot arm pick up a tiny part? Explore each joint in our interactive workshop, then open the build guide and start your own project. The marketplace, one section of the community, will connect makers and suppliers with people looking for kits or finished products.">مجتمع OpenDIY بيجمع المتعلّمين والمصممين والصنّاع حول مشاريع حقيقية. إزاي ذراع روبوت بيمسك قطعة صغيرة؟ في ورشة OpenDIY تقدر تفكّ النموذج وتستكشف كل مفصل، وبعدها تفتح دليل التنفيذ وتبدأ مشروعك. السوق قسم فرعي داخل المجتمع هيجمع الصنّاع والمورّدين مع كل شخص عايز يشتري طقم تجميع أو منتج جاهز.</p><div class="actions"><a class="btn primary" href="/?waitlist=1" data-ar="انضم لقائمة الانتظار" data-en="Join the waitlist">انضم لقائمة الانتظار</a><a class="btn" href="/#projects" data-ar="جرّب الورشة" data-en="Explore the workshop">جرّب الورشة</a></div></div><figure><img src="assets/images/robot-arm.webp" alt="Desktop Robot Arm"><figcaption>01 / 05　 DESKTOP ROBOT ARM</figcaption></figure></section>
 <section class="section prose"><h2  data-ar="ماذا يمكنك أن تجرّب اليوم؟" data-en="What can you try today?">ماذا يمكنك أن تجرّب اليوم؟</h2><p  data-ar="اختر واحدًا من خمسة مجسّمات، مثل الذراع الروبوتية. اضغط «فكّك المجسّم» لترى كيف تتصل القاعدة بالذراع والماسك. أوقف الحركة عند الجزء الذي يهمّك، ثم افتح «اصنع بنفسك» لمراجعة الخامات وخطوات التجميع. الأسعار المعروضة تقديرية، والطلبات والدفع غير متاحين حاليًا." data-en="Choose one of five models, such as the desktop robot arm. Select “Take it apart” to see how the base, arm and gripper fit together. Pause at a part that interests you, then open DIY to review materials and assembly steps. Prices are estimates. Orders and payments are not open yet.">اختر واحدًا من خمسة مجسّمات، مثل الذراع الروبوتية. اضغط «فكّك المجسّم» لترى كيف تتصل القاعدة بالذراع والماسك. أوقف الحركة عند الجزء الذي يهمّك، ثم افتح «اصنع بنفسك» لمراجعة الخامات وخطوات التجميع. الأسعار المعروضة تقديرية، والطلبات والدفع غير متاحين حاليًا.</p></section>
-<section class="section"><div class="section-head"><h2  data-ar="كيف ستشارك في السوق؟" data-en="How will you take part?">كيف ستشارك في السوق؟</h2></div><div class="cards-3"><article class="card"><span class="card-num">01</span><h3  data-ar="متعلّم أو مشترٍ" data-en="Learner or buyer">متعلّم أو مشترٍ</h3><p  data-ar="تعلّم من دليل المشروع، ثم اختر طقم الخامات لتصنعه بنفسك أو المنتج الجاهز من أحد الصنّاع." data-en="Follow a project guide, then choose a kit to build yourself or a finished product from a maker.">تعلّم من دليل المشروع، ثم اختر طقم الخامات لتصنعه بنفسك أو المنتج الجاهز من أحد الصنّاع.</p></article><article class="card"><span class="card-num">02</span><h3  data-ar="صانع أو بائع" data-en="Maker or seller">صانع أو بائع</h3><p  data-ar="حوّل مهارتك إلى منتج. يمكنك عرض قطعة من تصميمك، أو تجهيز طقم كامل مع تعليمات التجميع." data-en="Turn your skills into a product. Offer a part you designed or put together a complete kit with assembly instructions.">حوّل مهارتك إلى منتج. يمكنك عرض قطعة من تصميمك، أو تجهيز طقم كامل مع تعليمات التجميع.</p></article><article class="card"><span class="card-num">03</span><h3  data-ar="مصنّع أو مورّد أو شريك" data-en="Manufacturer, supplier or partner">مصنّع أو مورّد أو شريك</h3><p  data-ar="ساهم بتصنيع أجزاء، أو توريد خامات، أو التعاون مع صاحب فكرة لتطوير نموذج أولي قابل للإنتاج." data-en="Produce components, supply materials or work with a project owner to turn a prototype into a product ready for manufacturing.">ساهم بتصنيع أجزاء، أو توريد خامات، أو التعاون مع صاحب فكرة لتطوير نموذج أولي قابل للإنتاج.</p></article></div></section>
+<section class="section"><div class="section-head"><h2  data-ar="إيه دورك في مجتمع OpenDIY؟" data-en="How will you take part?">إيه دورك في مجتمع OpenDIY؟</h2></div><div class="cards-3"><article class="card"><span class="card-num">01</span><h3  data-ar="متعلّم أو مشترٍ" data-en="Learner or buyer">متعلّم أو مشترٍ</h3><p  data-ar="تعلّم من دليل المشروع، ثم اختر طقم الخامات لتصنعه بنفسك أو المنتج الجاهز من أحد الصنّاع." data-en="Follow a project guide, then choose a kit to build yourself or a finished product from a maker.">تعلّم من دليل المشروع، ثم اختر طقم الخامات لتصنعه بنفسك أو المنتج الجاهز من أحد الصنّاع.</p></article><article class="card"><span class="card-num">02</span><h3  data-ar="صانع أو بائع" data-en="Maker or seller">صانع أو بائع</h3><p  data-ar="حوّل مهارتك إلى منتج. يمكنك عرض قطعة من تصميمك، أو تجهيز طقم كامل مع تعليمات التجميع." data-en="Turn your skills into a product. Offer a part you designed or put together a complete kit with assembly instructions.">حوّل مهارتك إلى منتج. يمكنك عرض قطعة من تصميمك، أو تجهيز طقم كامل مع تعليمات التجميع.</p></article><article class="card"><span class="card-num">03</span><h3  data-ar="مصنّع أو مورّد أو شريك" data-en="Manufacturer, supplier or partner">مصنّع أو مورّد أو شريك</h3><p  data-ar="ساهم بتصنيع أجزاء، أو توريد خامات، أو التعاون مع صاحب فكرة لتطوير نموذج أولي قابل للإنتاج." data-en="Produce components, supply materials or work with a project owner to turn a prototype into a product ready for manufacturing.">ساهم بتصنيع أجزاء، أو توريد خامات، أو التعاون مع صاحب فكرة لتطوير نموذج أولي قابل للإنتاج.</p></article></div></section>
 <section class="section prose"><h2  data-ar="مشروع واحد، أكثر من طريقة للمشاركة" data-en="One project, several ways to contribute">مشروع واحد، أكثر من طريقة للمشاركة</h2><p  data-ar="تخيّل ساعة تروس مكتبية. يصمّم الصانع آلية الحركة، ويقصّ المصنّع التروس، ويوفّر المورّد المحاور. يمكن للمشتري اختيار طقم لتجميع الساعة خطوة بخطوة، أو طلبها جاهزة من الصانع." data-en="Imagine a desktop gear clock. A maker designs the movement, a manufacturer cuts the gears and a supplier provides the shafts. A buyer could assemble the clock step by step from a kit or order it fully built.">تخيّل ساعة تروس مكتبية. يصمّم الصانع آلية الحركة، ويقصّ المصنّع التروس، ويوفّر المورّد المحاور. يمكن للمشتري اختيار طقم لتجميع الساعة خطوة بخطوة، أو طلبها جاهزة من الصانع.</p></section>
 <section class="section prose"><h2  data-ar="البيع والخصوصية" data-en="Selling and privacy">البيع والخصوصية</h2><p  data-ar="نخطّط لإتاحة البيع باسمك مع بيانات التواصل والموقع اللذين تختار نشرهما، أو عرض المنتج باسم OpenDIY دون إظهار رقمك أو موقعك للزوار. بيانات قائمة الانتظار لا تظهر في أي ملف عام." data-en="We plan to let you sell under your own name with the contact and location details you choose to publish, or list under OpenDIY without displaying your phone number or location. Waitlist details are not shown on a public profile.">نخطّط لإتاحة البيع باسمك مع بيانات التواصل والموقع اللذين تختار نشرهما، أو عرض المنتج باسم OpenDIY دون إظهار رقمك أو موقعك للزوار. بيانات قائمة الانتظار لا تظهر في أي ملف عام.</p></section>
-<section class="section band cta-band"><div><h2  data-ar="اعرف موعد افتتاح السوق" data-en="Get notified when the marketplace opens">اعرف موعد افتتاح السوق</h2><p  data-ar="سجّل بريدك وحدّد صفتك واهتمامك الأساسي. الاسم ورقم الهاتف اختياريان. سنراسلك عند الإطلاق، ولا تحتاج إلى إنشاء حساب أو دفع أي رسوم." data-en="Enter your email, role and main interest. Your name and phone number are optional. We’ll email you at launch. No account or payment is required.">سجّل بريدك وحدّد صفتك واهتمامك الأساسي. الاسم ورقم الهاتف اختياريان. سنراسلك عند الإطلاق، ولا تحتاج إلى إنشاء حساب أو دفع أي رسوم.</p></div><div class="actions"><a class="btn primary" href="/?waitlist=1" data-ar="انضم لقائمة الانتظار" data-en="Join the waitlist">انضم لقائمة الانتظار</a></div></section>
-  </main>
+<section class="section band cta-band"><div><h2  data-ar="انضم لقائمة انتظار مجتمع OpenDIY" data-en="Join the OpenDIY Community waitlist">انضم لقائمة انتظار مجتمع OpenDIY</h2><p  data-ar="سجّل بريدك وحدّد صفتك واهتمامك الأساسي. الاسم ورقم الهاتف اختياريان. سنراسلك عند الإطلاق، ولا تحتاج إلى إنشاء حساب أو دفع أي رسوم." data-en="Enter your email, role and main interest. Your name and phone number are optional. We’ll email you at launch. No account or payment is required.">سجّل بريدك وحدّد صفتك واهتمامك الأساسي. الاسم ورقم الهاتف اختياريان. سنراسلك عند الإطلاق، ولا تحتاج إلى إنشاء حساب أو دفع أي رسوم.</p></div><div class="actions"><a class="btn primary" href="/?waitlist=1" data-ar="انضم لقائمة الانتظار" data-en="Join the waitlist">انضم لقائمة الانتظار</a></div></section>
+<section class="section prose"><h2  data-ar="مساحتك في الورشة" data-en="Your space in the workshop">مساحتك في الورشة</h2><p  data-ar="أضف غلافًا ونبذة قصيرة، ووثّق مشاريعك بالصور والوصف. مشاريعك الشخصية متاحة لك وحدك." data-en="Add a cover and a short bio, then document your projects with photos and notes. Your personal projects are private.">أضف غلافًا ونبذة قصيرة، ووثّق مشاريعك بالصور والوصف. مشاريعك الشخصية متاحة لك وحدك.</p><div class="actions"><a href="profile.html" data-ar="افتح ملفك" data-en="Open profile">افتح ملفك</a>　<a href="help.html" data-ar="مركز المساعدة" data-en="Help center">مركز المساعدة</a></div></section></main>
 
   <footer>
     <div class="foot-brand">
@@ -85,10 +99,11 @@
       <span data-ar="تعلّم بالتطبيق · اصنع معًا" data-en="Learn by doing · Make together">تعلّم بالتطبيق · اصنع معًا</span>
     </div>
     <div class="foot-links">
+      <a href="courses.html" data-ar="الكورسات" data-en="Courses">الكورسات</a>
       <a href="content.html" data-ar="المحتوى" data-en="Content">المحتوى</a>
-      <a href="about.html" data-ar="عن المنصة" data-en="About">عن المنصة</a>
+      <a href="about.html" data-ar="عن مجتمع OpenDIY" data-en="About">عن مجتمع OpenDIY</a>
       <a href="community.html#roles" data-ar="كيف تشارك" data-en="How to join">كيف تشارك</a>
-      <a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a>
+      <a href="help.html" data-ar="المساعدة" data-en="Help">المساعدة</a><a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a>
     </div>
   </footer>
 
@@ -96,4 +111,5 @@
 </body>
 
 </html>
+
 

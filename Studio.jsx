@@ -1,0 +1,101 @@
+// npm i react@19.2.6 react-dom@19.2.6 react-native-web@0.21.2
+// npx esbuild@0.28.0 Studio.jsx --bundle --minify --outfile=studio.js
+import React,{useState} from 'react'
+import {createRoot} from 'react-dom/client'
+import {View,Text,Pressable,Image} from 'react-native-web'
+const ar=(new URLSearchParams(location.search).get('lang')||localStorage.diyLanguage||'ar').includes('ar')
+const t=(a,b)=>ar?a:b
+document.documentElement.lang=t('ar','en')
+document.documentElement.dir=t('rtl','ltr')
+document.body.classList.toggle('light',(localStorage.diyTheme||'').includes('light'))
+const root=createRoot(document.querySelector('#root'))
+const row={flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12}
+const home=<a href="./"><b>OPEN<span style={{color:'#ec243b'}}>DIY</span></b>　{t('الورشة','Workshop')}</a>
+const fail=t('تعذّر الاتصال بالاستوديو. راجع إعداد قاعدة البيانات أو حاول تاني.','Studio unavailable. Check database setup or retry.')
+const cfg=window.OPENDIY_SUPABASE
+const sb=window.supabase?.createClient(cfg.url,cfg.anonKey)
+const table=()=>sb.from('maker_studios')
+async function compress(file,cover){
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000)throw Error()
+ const im=await createImageBitmap(file)
+ const c=document.createElement('canvas')
+ c.width=cover?1440:720;c.height=cover?480:450
+ const s=Math.max(c.width/im.width,c.height/im.height)
+ c.getContext('2d').drawImage(im,(c.width-im.width*s)/2,(c.height-im.height*s)/2,im.width*s,im.height*s)
+ im.close()
+ return c.toDataURL('image/jpeg',.76)
+}
+function Photo({src}){return typeof src==='string'&&src.startsWith('data:image/jpeg;base64,')?<img alt="" src={src}/>:null}
+function Studio({user,initial,name}){
+ const [doc,setDoc]=useState(initial),[edit,setEdit]=useState(null),[busy,setBusy]=useState(false),[error,msg]=useState('')
+ const p=doc?.portfolio||{projects:[],name,bio:''}
+ async function save(next){
+ if(busy)return
+ setBusy(true);msg('')
+ try{
+ if(new Blob([JSON.stringify(next)]).size>3900000)return msg(t('المساحة ممتلئة. قلل عدد الصور.','Storage full. Remove an image.'))
+ const q=doc?table().update({portfolio:next,revision:doc.revision+1}).eq('owner',user.id).eq('revision',doc.revision):table().insert({owner:user.id,portfolio:next})
+ const res=await q.select().single()
+ if(res.error)throw Error()
+ setDoc(res.data);setEdit(null)
+ }catch{msg(t('لم يتم الحفظ. راجع الاتصال وحدّث الصفحة لو فتحت حسابك في جهاز تاني.','Save failed. Check connection or reload if another session made changes.'))}finally{setBusy(false)}
+ }
+ async function pick(e,cover){
+ const file=e.target.files[0];e.target.value=''
+ if(!file)return
+ setBusy(true)
+ try{const image=await compress(file,cover);if(cover)await save({...p,cover:image});else setEdit({...edit,image})}
+ catch{msg(t('اختار صورة JPG أو PNG أو WebP لحد 10 ميجا','Choose JPG, PNG or WebP up to 10 MB'))}finally{setBusy(false)}
+ }
+ const locked=busy||!!edit
+ return <View style={{gap:18}}>
+ <View style={row}>{home}<a href="courses.html">{t("الكورسات","Courses")}</a><a href="help.html">{t("المساعدة","Help")}</a><a href={'?lang='+t('en','ar')}>{t('EN','AR')}</a><button onClick={async()=>{if((await sb.auth.signOut()).error)msg(fail)}}>{t('خروج','Sign out')}</button></View>
+ <div className="cover"><Photo src={p.cover}/><input hidden id="cover" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>pick(e,true)}/><button disabled={locked} onClick={()=>document.getElementById('cover').click()}>{t('تغيير الغلاف','Change cover')}</button></div>
+ <View style={{...row,paddingInline:16,marginTop:-54}}>
+ <Text style={{backgroundColor:'#c8102e',borderRadius:50,borderWidth:4,borderColor:'var(--panel)',color:'white',width:94,lineHeight:86,textAlign:'center',fontSize:36,fontWeight:'bold'}}>{Array.from(p.name)[0]}</Text>
+ </View>
+ <View style={row}><Text accessibilityRole="header" style={{fontSize:32,fontWeight:'bold',color:'inherit',flexShrink:1,overflowWrap:'anywhere'}}>{p.name}</Text><button disabled={locked} onClick={()=>setEdit({profile:true})}>{t('تعديل الملف','Edit profile')}</button></View>
+ {p.bio&&<p style={{overflowWrap:'anywhere'}}>{p.bio}</p>}
+ <View style={row}><h2>{t('مشاريعي','My projects')} · {p.projects.length}</h2>
+ <Pressable accessibilityRole="button" disabled={locked} style={{backgroundColor:'#cc102d',borderRadius:9,padding:15,opacity:locked?.55:1}} onPress={()=>setEdit({id:crypto.randomUUID()})}><Text style={{color:'white',fontWeight:'bold'}}>＋ {t('مشروع جديد','New project')}</Text></Pressable></View>
+ <small>{t('الملف والمشاريع ظاهرين ليك بس','Only you can see this profile and its projects.')}</small>
+ <div role="status">{busy?t('لحظات…','Working…'):error}</div>
+ {edit&&<form onSubmit={e=>{
+ e.preventDefault();const f=new FormData(e.target),title=f.get('title').trim(),body=f.get('body').trim()
+ if(!title)return msg(t('اكتب اسم','Enter a name'))
+ if(edit.profile)return save({...p,name:title,bio:body,cover:f.has('remove')?'':p.cover})
+ const item={...edit,title,body}
+ save({...p,projects:p.projects.some(x=>x.id===item.id)?p.projects.map(x=>x.id===item.id?item:x):[item,...p.projects]})
+ }}>
+ <label>{edit.profile?t('اسم العرض','Display name'):t('اسم المشروع','Project title')}<input autoFocus required name="title" maxLength={80} defaultValue={edit.profile?p.name:edit.title}/></label>
+ <label>{edit.profile?t('نبذة عنك','Bio'):t('وصف المشروع','Description')}<textarea name="body" maxLength={2000} defaultValue={edit.profile?p.bio:edit.body}/></label>
+ {edit.profile?p.cover&&<label><input type="checkbox" style={{width:'auto'}} name="remove"/>{t('حذف الغلاف','Remove cover')}</label>:<><Photo src={edit.image}/><label>{t('صورة المشروع','Project image')}<input type="file" disabled={busy} accept="image/jpeg,image/png,image/webp" onChange={e=>pick(e,false)}/></label></>}
+ <View style={row}><button disabled={busy}><b>{t('حفظ','Save')}</b></button><button disabled={busy} type="button" onClick={()=>{setEdit(null);msg('')}}>{t('إلغاء','Cancel')}</button></View></form>}
+ <div style={{display:'grid',gap:16,gridTemplateColumns:'repeat(auto-fit,minmax(min(300px,100%),1fr))'}}>
+ {p.projects.map(x=><article key={x.id}><Photo src={x.image}/><h3>{x.title}</h3><p>{x.body}</p><View style={row}><button disabled={locked} onClick={()=>{setEdit(x);window.scrollTo(0,300)}}>{t('تعديل','Edit')}</button><button disabled={locked} onClick={()=>confirm(t('حذف المشروع؟','Delete project?'))&&save({...p,projects:p.projects.filter(y=>y.id!==x.id)})}>{t('حذف','Delete')}</button></View></article>)}
+ {!p.projects.length&&!edit&&<article>{t('ابدأ بأول مشروع ليك. ضيف اسمه وصورته واحكي عملته إزاي.','Add your first build with a photo and the story behind it.')}</article>}</div></View>
+}
+async function boot(){
+ const {data:{user}}=await sb.auth.getUser()
+ if(!user)return root.render(<>{home}<p>{t('سجّل دخولك من الورشة لفتح ملفك.','Sign in from the workshop to open your profile.')}</p></>)
+ sb.auth.onAuthStateChange((event,s)=>{if(!s||s.user.id!==user.id)location.replace('./')})
+ const r=await table().select().eq('owner',user.id).maybeSingle()
+ if(r.error){
+ const result=await sb.from('profiles').select('display_name').eq('id',user.id).maybeSingle()
+ const display=result.data?.display_name||user.user_metadata?.full_name||'Maker'
+ return root.render(<><View style={row}>{home}<a href="courses.html">{t('الكورسات','Courses')}</a><button onClick={()=>sb.auth.signOut()}>{t('خروج','Sign out')}</button></View>
+ <h1>{t('ملفي الشخصي','My profile')}</h1>
+ <form onSubmit={async e=>{
+ e.preventDefault()
+ const f=e.currentTarget, display_name=f.elements.display.value.trim()
+ if(!display_name)return
+ const res=await sb.from('profiles').upsert({id:user.id,display_name},{onConflict:'id'})
+ f.querySelector('output').textContent=res.error?fail:t('تم الحفظ','Saved')
+ }}><label>{t('اسم العرض','Display name')}<input name="display" required maxLength={80} defaultValue={display}/></label>
+ <button>{t('حفظ','Save')}</button> <output role="status"/></form>
+ <p>{t('الغلاف والمشاريع الشخصية غير متاحين حاليًا.','Covers and personal projects are currently unavailable.')}</p></>)
+ }
+ const profile=await sb.from('profiles').select('display_name').eq('id',user.id).maybeSingle()
+ root.render(<Studio initial={r.data} user={user} name={profile.data?.display_name||user.user_metadata?.full_name||'Maker'}/>)
+}
+boot().catch(()=>root.render(<>{home}<p>{fail}</p></>))
