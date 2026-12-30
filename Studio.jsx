@@ -3,6 +3,7 @@
 import React,{useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {View,Text,Pressable,Image} from 'react-native-web'
+import {MemberSettings,memberLink} from './MemberDirectory.jsx'
 const ar=(new URLSearchParams(location.search).get('lang')||localStorage.diyLanguage||'ar').includes('ar')
 const t=(a,b)=>ar?a:b
 document.documentElement.lang=t('ar','en')
@@ -80,14 +81,15 @@ function Studio({user,initial,name,avatar}){
  }
  const locked=busy||!!edit
  return <View style={{gap:18}}>
- <View style={row}>{home}<a href="courses.html">{t("الكورسات","Courses")}</a><a href="help.html">{t("المساعدة","Help")}</a><a href={'?lang='+t('en','ar')}>{t('EN','AR')}</a><button onClick={async()=>{if((await sb.auth.signOut()).error)msg(fail)}}>{t('خروج','Sign out')}</button></View>
+ <View style={row}>{home}<a href={"chat.html?lang="+t("ar","en")}>{t("الرسائل","Messages")}</a><a href={"search.html?lang="+t("ar","en")}>{t("البحث","Search")}</a><a href="courses.html">{t("الكورسات","Courses")}</a><a href="help.html">{t("المساعدة","Help")}</a><a href={'?lang='+t('en','ar')}>{t('EN','AR')}</a><button onClick={async()=>{if((await sb.auth.signOut()).error)msg(fail)}}>{t('خروج','Sign out')}</button></View>
  <div className="cover"><Photo src={p.cover}/><input hidden id="cover" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>pick(e,true)}/><button disabled={locked} onClick={()=>document.getElementById('cover').click()}>{t('تغيير الغلاف','Change cover')}</button></div>
  <Avatar user={user} name={p.name} locked={locked} initial={Object.hasOwn(p,"avatar")?p.avatar:avatar} persist={value=>save({...p,avatar:value})}/>
  <View style={row}><Text accessibilityRole="header" style={{fontSize:32,fontWeight:'bold',color:'inherit',flexShrink:1,overflowWrap:'anywhere'}}>{p.name}</Text><button disabled={locked} onClick={()=>setEdit({profile:true})}>{t('تعديل الملف','Edit profile')}</button></View>
+ <MemberSettings sb={sb} user={user} name={p.name}/>
  {p.bio&&<p style={{overflowWrap:'anywhere'}}>{p.bio}</p>}
  <View style={row}><h2>{t('مشاريعي','My projects')} · {p.projects.length}</h2>
  <Pressable accessibilityRole="button" disabled={locked} style={{backgroundColor:'#cc102d',borderRadius:9,padding:15,opacity:locked?.55:1}} onPress={()=>setEdit({id:crypto.randomUUID()})}><Text style={{color:'white',fontWeight:'bold'}}>＋ {t('مشروع جديد','New project')}</Text></Pressable></View>
- <small>{t('الملف والمشاريع ظاهرين ليك بس','Only you can see this profile and its projects.')}</small>
+ <small>{t('المشاريع دي ظاهرة ليك بس','Only you can see these projects.')}</small>
  <div role="status">{busy?t('لحظات…','Working…'):error}</div>
  {edit&&<form onSubmit={e=>{
  e.preventDefault();const f=new FormData(e.target),title=f.get('title').trim(),body=f.get('body').trim()
@@ -112,7 +114,7 @@ async function boot(){
  if(r.error){
  const result=await sb.from('profiles').select('display_name,avatar_url').eq('id',user.id).maybeSingle()
  const display=result.data?.display_name||user.user_metadata?.full_name||'Maker'
- return root.render(<><View style={row}>{home}<a href="courses.html">{t('الكورسات','Courses')}</a><button onClick={()=>sb.auth.signOut()}>{t('خروج','Sign out')}</button></View>
+ return root.render(<><View style={row}>{home}<a href={"chat.html?lang="+t("ar","en")}>{t("الرسائل","Messages")}</a><a href={"search.html?lang="+t("ar","en")}>{t("البحث","Search")}</a><a href="courses.html">{t('الكورسات','Courses')}</a><button onClick={()=>sb.auth.signOut()}>{t('خروج','Sign out')}</button></View>
  <h1 style={{marginBottom:60}}>{t('ملفي الشخصي','My profile')}</h1>
  <form onSubmit={async e=>{
  e.preventDefault()
