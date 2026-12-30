@@ -1,0 +1,22 @@
+.storyTrack{height:245svh;position:relative;background:radial-gradient(ellipse at 72% 24%,#858b931c,transparent 57%),var(--ink)}
+.storyFrame{position:sticky;top:var(--head);height:calc(100svh - var(--head));display:grid;grid-template-columns:40% 60%;grid-template-rows:minmax(0,1fr) auto;align-items:center;padding:3vh var(--pad) 5vh;max-width:1900px;margin:auto}
+.storyCopy{position:relative;z-index:1}
+.narrative :is(h1,h2),[dir=rtl] .narrative :is(h1,h2){font-size:clamp(44px,min(5.4vw,10vh),108px);line-height:1.03;letter-spacing:-.035em;margin:18px 0;text-wrap:balance}
+[dir=rtl] .narrative :is(h1,h2){line-height:1.28;letter-spacing:0;font-size:clamp(40px,4.9vw,95px)}
+.narrative p,.paths p{font-size:clamp(16px,1.27vw,21px);line-height:1.75;color:var(--muted);max-width:52ch}
+.storyLinks{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:24px;font-weight:700;font-size:14px}
+#showcase{position:relative;align-self:stretch;background:radial-gradient(ellipse at center,#af203324,transparent 65%);min-height:0}
+#showcase canvas,#showcase img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;touch-action:pan-y;cursor:grab}
+#showcase img{pointer-events:none}#showcase.ready img,#showcase:not(.ready) figcaption{display:none}
+#showcase canvas:active{cursor:grabbing}
+#showcase span,#showcase figcaption{position:absolute;inset-inline-end:0;top:5%;font:var(--mono);color:var(--muted);pointer-events:none}
+#showcase figcaption{top:auto;bottom:5%;font:inherit;font-size:14px}
+.chapterBar{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.chapterBar button{display:block;font:inherit;font-weight:bold;line-height:1.5;text-align:start;border-top:2px solid var(--line);padding:16px 0;color:var(--muted)}
+.chapterBar [aria-pressed=true]{color:var(--r);border-color:currentColor}
+.paths{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.paths a{display:flex;flex-direction:column;padding:clamp(18px,2vw,32px);border-radius:15px;border:1px solid var(--line);background:var(--tile)}
+.paths a:hover{border-color:var(--r)}.paths h3{margin:22px 0 12px;font-size:25px}.paths small,.paths b{color:var(--r)}.paths p{margin-bottom:24px;font-size:16px}.paths b{margin-top:auto}
+@media(max-width:1000px){.paths{grid-template-columns:1fr 1fr}}
+@media(max-width:800px),(max-height:610px),(prefers-reduced-motion:reduce){.storyTrack{height:auto;padding-top:var(--head)}.storyFrame{position:relative;top:0;height:auto;min-height:calc(100svh - var(--head))}#showcase{min-height:380px}}
+@media(max-width:800px){.storyFrame{grid-template-columns:100%;grid-template-rows:auto auto auto;padding-block:18px}.chapterBar button{font-size:13px;text-align:center;padding:12px 0}.storyLinks{margin-top:13px;font-size:13px}.storyLinks .btn{font-size:13px;padding:0 12px;height:44px}#showcase{min-height:0;height:clamp(238px,37svh,410px)}.narrative :is(h1,h2),[dir=rtl] .narrative :is(h1,h2){font-size:clamp(33px,7.2vw,48px);margin:10px 0}.narrative p{font-size:15px;line-height:1.66}#showcase span,#showcase figcaption{font-size:11px}#showcase figcaption{bottom:1%}}
+@media(max-width:540px){.paths{grid-template-columns:1fr}}

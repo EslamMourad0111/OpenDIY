@@ -1,0 +1,18 @@
+.projectSuite #projects{min-height:0;padding-bottom:32px}
+.projectSuite #diy{min-height:0;border-top:0;padding-top:22px}
+.makeLink,#motionTools button,#motionTools select{color:inherit;background:transparent;font:inherit;font-size:14px;font-weight:bold;border-radius:7px;border:1px solid #8888;min-height:38px;padding:6px 11px;cursor:pointer;line-height:1.3}
+#motionTools button[aria-pressed=true],#motionTools button:hover,.makeLink:hover{border-color:#d71934;background:#c5102a;color:#fff}
+#motionTools button:disabled{opacity:.5;cursor:default}
+#motionTools select{max-width:54%}#motionTools option{color:#17181c;background:#fff}
+#motionTools{margin-top:10px}
+#motionTools>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#motionTools input{min-width:0;flex:1;height:26px;margin:3px 0}
+#motionTools output{font:14px monospace;text-align:end}
+#motionTools output:not(:empty){min-width:44px}
+#motionTools small{font-size:12px;display:block;margin-top:4px;opacity:.82}
+#partTip{position:fixed;z-index:1000;pointer-events:none;background:#121419f5;color:white;border:1px solid #fff3;border-inline-start:3px solid #e01c37;padding:8px 12px;border-radius:6px;font-weight:700;font-size:14px;box-shadow:0 4px 14px #0004}
+#lab.motorLab h2{font-size:clamp(28px,min(4vw,6.4svh),76px);margin:10px 0 14px}
+#lab.motorLab .back,#lab.motorLab .actions{margin-top:12px}
+#lab.motorLab #steptext p{min-height:0}
+@media(min-width:761px){#lab.motorLab{max-height:calc(100svh - var(--head) - var(--rail) - 6px);overflow-y:auto;scrollbar-width:thin;padding-block:6px}#lab.motorLab .btn{font-size:14px;height:44px;padding-inline:12px}}
+@media(max-width:760px){#motionTools>div{justify-content:center}#motionTools input{max-width:64%}#lab.motorLab h2{margin:0 0 5px;font-size:clamp(23px,7vw,36px)}#lab.motorLab .back{margin:0}#motionTools small{font-size:11px}#motionTools button,#motionTools select{min-height:36px;padding:5px 9px;font-size:13px}#lab.motorLab #steptext p{font-size:13px}.entry{gap:7px}.entry .makeLink{font-size:12px;padding-inline:7px}.entry>button:first-child{min-width:0}.entry strong{font-size:15px}}

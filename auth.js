@@ -146,13 +146,7 @@
   var configured = Boolean(cfg.url && cfg.anonKey);
   var sb = null;
   if (configured && window.supabase && window.supabase.createClient) {
-    sb = window.supabase.createClient(cfg.url, cfg.anonKey, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
-    });
+    sb = window.OpenDIYClient;
   }
 
   var currentUser = null;
@@ -286,7 +280,7 @@
 
   var syncTimer = null;
   var syncing = false;
-  var syncQueued = false;
+  var activePush = Promise.resolve();
 
   function scheduleSync() {
     if (!sb || !currentUser) return;
@@ -294,9 +288,16 @@
     syncTimer = window.setTimeout(pushState, 1200);
   }
 
+  function flushPending() {
+    if (syncTimer || lastSnapshot !== snapshotLocal()) return pushState();
+    return activePush;
+  }
+
   function pushState() {
     if (!sb || !currentUser) return Promise.resolve();
-    if (syncing) { syncQueued = true; return Promise.resolve(); }
+    if (syncing) return activePush.then(pushState);
+    clearTimeout(syncTimer);
+    syncTimer = null;
     syncing = true;
     var uid = currentUser.id;
     var state = readLocalState();
@@ -336,7 +337,7 @@
       };
     })));
 
-    return Promise.all(jobs).then(function (results) {
+    return activePush = Promise.all(jobs).then(function (results) {
       var failed = results.some(function (r) { return r && r.error; });
       if (failed) throw new Error("sync failed");
       setSyncStatus(t("syncOn"));
@@ -345,7 +346,7 @@
       setSyncStatus(t("syncError"));
     }).then(function () {
       syncing = false;
-      if (syncQueued) { syncQueued = false; scheduleSync(); }
+      
     });
   }
 
@@ -423,13 +424,6 @@
   /* ---------- header ---------- */
 
   function updateHeader() {
-    var nav = document.getElementById("nav");
-    var settings = document.getElementById("accountSettings65");
-    if(currentUser && nav && !settings) {
-      settings=document.createElement("button");settings.type="button";settings.id="accountSettings65";
-      settings.addEventListener("click",function(){location.assign("/profile.html?settings=1&lang="+lang());});nav.append(settings);
-    }
-    if(settings){settings.hidden=!currentUser;settings.textContent=lang()==="ar"?"الإعدادات":"Settings";}
     var label = document.getElementById("acctName65");
     if (!label) return;
     if (currentUser) {
@@ -603,7 +597,7 @@
 
   function openModal(view) {
     if(currentUser && (!view || view === "profile")) {
-      location.assign("profile.html?lang="+lang());
+      flushPending().then(function(){ location.assign("profile.html?lang="+lang()); });
       return;
     }
     ensureModal();
@@ -877,7 +871,7 @@
     open: openModal,
     close: closeModal,
     user: function () { return currentUser; },
-    syncNow: pushState,
+    syncNow: flushPending,
     configured: configured
   };
 })();

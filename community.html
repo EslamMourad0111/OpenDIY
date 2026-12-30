@@ -12,7 +12,7 @@
     content="OpenDIY مجتمع مبنيّ على ثقافة المصدر المفتوح وروح «افعلها بنفسك»: تعلّم من الصنّاع، اشترِ الخامات أو المنتجات الجاهزة، أو شارك ما تصنعه.">
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
   <link rel="stylesheet" href="community.css?v=18.1">
-<style>@media(min-width:961px) and (max-width:1350px){header nav{gap:1vw}header nav a{font-size:13px}header{padding-inline:3%}}</style></head>
+<style>@media(min-width:961px) and (max-width:1350px){header nav{gap:1vw}header nav a{font-size:13px}header{padding-inline:3%}}</style><link rel="stylesheet" href="/shell.css?v=32"><link rel="stylesheet" href="story.css?v=32"></head>
 
 <body>
   <a class="skip" href="#main" data-ar="تخطّ إلى المحتوى" data-en="Skip to content">تخطّ إلى المحتوى</a>
@@ -48,15 +48,13 @@
       </svg>
     </a>
 
-    <nav id="nav" aria-label="Primary">
-      <a href="/" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
-      <a href="courses.html" data-ar="الكورسات" data-en="Courses">الكورسات</a>
-      <a href="content.html" data-ar="المحتوى" data-en="Content">المحتوى</a>
-      <a href="about.html" data-ar="عن المنصة" data-en="About">عن المنصة</a>
-      <a href="community.html#roles" class="here" data-ar="كيف تشارك" data-en="How to join">كيف تشارك</a>
-      <a href="/#projects" data-ar="أفكار مشاريع" data-en="Projects">أفكار مشاريع</a>
-      <a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a>
-      <button id="themeSwitch" type="button" aria-label="تبديل المظهر">
+    <nav id="nav" aria-label="OpenDIY"><a href="/" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+<a href="/#projects" data-ar="المشاريع واصنع بنفسك" data-en="Projects &amp; DIY">المشاريع واصنع بنفسك</a>
+<a href="community.html" class="here" aria-current="page" data-ar="عن المجتمع" data-en="About OpenDIY">عن المجتمع</a>
+<a href="/#market" data-ar="السوق" data-en="Marketplace">السوق</a>
+<a href="courses.html" data-ar="الكورسات والمحتوى" data-en="Courses &amp; content">الكورسات والمحتوى</a>
+<a href="help.html" data-ar="المساعدة" data-en="Help">المساعدة</a>
+<a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a><button id="themeSwitch" type="button" aria-label="تبديل المظهر">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
         <span data-ar="المظهر الفاتح" data-en="Light mode">المظهر الفاتح</span>
       </button>
@@ -72,107 +70,33 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="top">
-      <div class="hero-copy">
-        <div class="eyebrow" data-ar="مجتمع مفتوح · تعلّم بالتطبيق" data-en="Open community · Learning by doing">مجتمع مفتوح · تعلّم بالتطبيق</div>
-        <h1><span data-ar="أفكار حقيقية" data-en="Real ideas">أفكار حقيقية</span><span class="accent" data-ar="تُصنع معًا" data-en="Made together">تُصنع معًا</span></h1>
-        <p data-ar="OpenDIY مجتمع متجذّر في ثقافة المصدر المفتوح وروح «افعلها بنفسك». نجمع من يتعلّمون بالتطبيق، ومن يصنعون أشياء مفيدة، ومن يتبادلون الخامات والمعرفة والمنتجات بحرّية."
-          data-en="OpenDIY is a community rooted in open-source culture, learning by doing, and the DIY ethos. We bring together people who build tangible, functional ideas and freely exchange knowledge, materials, and products.">OpenDIY مجتمع متجذّر في ثقافة المصدر المفتوح وروح «افعلها بنفسك». نجمع من يتعلّمون بالتطبيق، ومن يصنعون أشياء مفيدة، ومن يتبادلون الخامات والمعرفة والمنتجات بحرّية.</p>
-        <div class="actions">
-          <a class="btn primary" href="#waitlist" data-ar="انضم إلى قائمة الانتظار" data-en="Join the waitlist">انضم إلى قائمة الانتظار</a>
-          <a class="btn" href="about.html" data-ar="تعرّف على OpenDIY" data-en="About OpenDIY">تعرّف على OpenDIY</a>
-        </div>
-      </div>
-      <div class="hero-art">
-        <div class="stage">
-          <img src="assets/images/rc-buggy.webp" alt="Off-road RC Buggy" loading="eager">
-          <div class="stage-label"><span data-ar="من أفكار المجتمع" data-en="From the community">من أفكار المجتمع</span><b>01 / 10</b></div>
-        </div>
-        <div class="hero-badge" data-ar="تعلّم · اشترِ · اصنع" data-en="Learn · Buy · Make">تعلّم · اشترِ · اصنع</div>
-      </div>
-    </section>
-
-    <section class="section" id="roles">
-      <div class="section-head">
-        <div class="eyebrow" data-ar="ثلاث طرق للمشاركة" data-en="Three ways to take part">ثلاث طرق للمشاركة</div>
-        <h2 data-ar="اختر دورك في المجتمع" data-en="Find your place in the community">اختر دورك في المجتمع</h2>
-        <p data-ar="لا تحتاج إلى أن تكون خبيرًا لتبدأ. كل شخص يمكنه أن يتعلّم، أو يشتري، أو يشارك خبرته بطريقته."
-          data-en="You don't need to be an expert to start. Anyone can learn, buy, or share what they know in their own way.">لا تحتاج إلى أن تكون خبيرًا لتبدأ. كل شخص يمكنه أن يتعلّم، أو يشتري، أو يشارك خبرته بطريقته.</p>
-      </div>
-      <div class="cards-3">
-        <article class="card">
-          <span class="card-num">01</span>
-          <h3 data-ar="متعلّم" data-en="Learner">متعلّم</h3>
-          <p data-ar="اكتشف كيف تتحوّل تدريجيًا إلى صانع. تعلّم الأساسيات خطوة بخطوة مع من يملكون الخبرة، وجرّب تنفيذ أفكارك بيديك."
-            data-en="Discover how to become a creator. Learn the fundamentals step by step from experienced makers and try bringing your own ideas to life with your hands.">اكتشف كيف تتحوّل تدريجيًا إلى صانع. تعلّم الأساسيات خطوة بخطوة مع من يملكون الخبرة، وجرّب تنفيذ أفكارك بيديك.</p>
-        </article>
-        <article class="card">
-          <span class="card-num">02</span>
-          <h3 data-ar="مشترٍ" data-en="Buyer">مشترٍ</h3>
-          <p data-ar="اشترِ المكوّنات والخامات لتنفيذ مشروعك بنفسك، أو اختر منتجًا جاهزًا صنعه شخص آخر بعناية."
-            data-en="Buy the components and materials to build something yourself, or pick a finished product carefully made by another member.">اشترِ المكوّنات والخامات لتنفيذ مشروعك بنفسك، أو اختر منتجًا جاهزًا صنعه شخص آخر بعناية.</p>
-        </article>
-        <article class="card">
-          <span class="card-num">03</span>
-          <h3 data-ar="صانع" data-en="Maker">صانع</h3>
-          <p data-ar="اعرض ما تصنعه، وشارك تصاميمك ومعارفك مع الآخرين. علّم من يريد التعلّم، أو بع خاماتك ومنتجاتك الجاهزة."
-            data-en="Share your creations, designs, and expertise. Teach those who want to learn, or sell your materials and finished work.">اعرض ما تصنعه، وشارك تصاميمك ومعارفك مع الآخرين. علّم من يريد التعلّم، أو بع خاماتك ومنتجاتك الجاهزة.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section band" id="example">
-      <div class="section-head">
-        <div class="eyebrow" data-ar="مثال توضيحي" data-en="An example">مثال توضيحي</div>
-        <h2 data-ar="تخيّل أنك تريد إعداد سوشي" data-en="Imagine you want to make sushi">تخيّل أنك تريد إعداد سوشي</h2>
-        <p data-ar="في OpenDIY تتاح لك ثلاث طرق، وكلّها مرحّب بها — ولا تقتصر الفكرة على السوشي، بل تنطبق على أي حرفة أو مشروع."
-          data-en="OpenDIY gives you three paths, and all are welcome — and the idea isn't limited to sushi; it applies to any craft or project.">في OpenDIY تتاح لك ثلاث طرق، وكلّها مرحّب بها — ولا تقتصر الفكرة على السوشي، بل تنطبق على أي حرفة أو مشروع.</p>
-      </div>
-      <div class="cards-3">
-        <article class="card soft">
-          <span class="card-num">A</span>
-          <h3 data-ar="اشترِ الخامات" data-en="Buy the supplies">اشترِ الخامات</h3>
-          <p data-ar="نوفّر الأرز، وأوراق النوري، وعيدان الأكل، وسائر المكوّنات اللازمة؛ يمكن لأي شخص شراء هذه الخامات والبدء بنفسه."
-            data-en="Rice, nori, chopsticks, and all the other necessary ingredients are available for anyone to purchase and try at home.">نوفّر الأرز، وأوراق النوري، وعيدان الأكل، وسائر المكوّنات اللازمة؛ يمكن لأي شخص شراء هذه الخامات والبدء بنفسه.</p>
-        </article>
-        <article class="card soft">
-          <span class="card-num">B</span>
-          <h3 data-ar="تعلّم من صانع" data-en="Learn from a maker">تعلّم من صانع</h3>
-          <p data-ar="أو فضّل أن تتعلّم إعداد السوشي بإشراف شخص خبير يشاركك خطواته وأسراره مباشرةً."
-            data-en="Or learn to prepare it under the guidance of an experienced maker who shares their steps and know-how.">أو فضّل أن تتعلّم إعداد السوشي بإشراف شخص خبير يشاركك خطواته وأسراره مباشرةً.</p>
-        </article>
-        <article class="card soft">
-          <span class="card-num">C</span>
-          <h3 data-ar="اشترِ جاهزًا" data-en="Buy it ready-made">اشترِ جاهزًا</h3>
-          <p data-ar="وإن كنت تفضّل وجبة جاهزة، يمكنك شراء سوشي أعدّه صانع آخر من أفراد المجتمع مباشرةً."
-            data-en="If you'd rather have it ready to eat, you can buy finished sushi made by another member of the community.">وإن كنت تفضّل وجبة جاهزة، يمكنك شراء سوشي أعدّه صانع آخر من أفراد المجتمع مباشرةً.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="trust">
-      <div class="section-head">
-        <div class="eyebrow" data-ar="التواصل والخصوصية" data-en="Open communication & privacy">التواصل والخصوصية</div>
-        <h2 data-ar="تواصل مباشر، باختيارك" data-en="Direct by default, private if you prefer">تواصل مباشر، باختيارك</h2>
-        <p data-ar="جوهر المجتمع هو التواصل المفتوح وتبادل المعرفة والمنتجات بكل شفافية، مع احترام خصوصية كل صانع."
-          data-en="Open communication is at the heart of the community, along with respect for each maker's privacy.">جوهر المجتمع هو التواصل المفتوح وتبادل المعرفة والمنتجات بكل شفافية، مع احترام خصوصية كل صانع.</p>
-      </div>
-      <div class="split">
-        <article class="panel">
-          <span class="card-num">01</span>
-          <h3 data-ar="بيع باسمك مباشرةً" data-en="Sell directly under your name">بيع باسمك مباشرةً</h3>
-          <p data-ar="كما في التعامل المعتاد، حين تشتري من شخص فإنك تعرف رقم هاتفه وموقعه، فيبقى التواصل مباشرًا وواضحًا بينكما."
-            data-en="As in ordinary face-to-face trade, when you buy from someone you know their phone number and location, keeping communication direct and clear.">كما في التعامل المعتاد، حين تشتري من شخص فإنك تعرف رقم هاتفه وموقعه، فيبقى التواصل مباشرًا وواضحًا بينكما.</p>
-        </article>
-        <article class="panel accent-panel">
-          <span class="card-num">02</span>
-          <h3 data-ar="أو البيع عبر OpenDIY" data-en="Or sell through OpenDIY">أو البيع عبر OpenDIY</h3>
-          <p data-ar="إذا فضّل الصانع عدم كشف موقعه، يمكنه بيع منتجاته عبر المنصة؛ ونحن نتولّى الإشراف على جودة المنتجات لطمأنة المشترين."
-            data-en="If a creator prefers to keep their location private, they can sell through our platform, and we oversee the quality of the products on their behalf.">إذا فضّل الصانع عدم كشف موقعه، يمكنه بيع منتجاته عبر المنصة؛ ونحن نتولّى الإشراف على جودة المنتجات لطمأنة المشترين.</p>
-        </article>
-      </div>
-    </section>
-
+<section id="top" class="storyTrack">
+ <div class="storyFrame">
+  <div class="storyCopy">
+   <div class="eyebrow" data-ar="عن مجتمع OpenDIY" data-en="About OpenDIY">عن مجتمع OpenDIY</div>
+   <div class="narrative" aria-live="polite">
+    <article><h1 data-ar="مجتمع تعليمي مُنتِج" data-en="A community that learns by making">مجتمع تعليمي مُنتِج</h1>
+    <p data-ar="في OpenDIY نتعلّم بالتطبيق. نفتح التصاميم، ونجرّب بأيدينا، ونحوّل الأفكار معًا إلى مشروعات حقيقية يمكن صنعها واستخدامها." data-en="At OpenDIY we learn by doing. We explore open designs, test ideas together and turn them into things we can build and use."></p></article>
+    <article hidden><h2 data-ar="المصدر المفتوح" data-en="Open source"></h2><p data-ar="ماذا يحدث خلف العجلة؟ افتح التصميم لترى كيف تتصل الأجزاء. تتيح المشاريع مفتوحة المصدر دراسة طريقة صنعها واستخدامها وتعديلها ومشاركتها وفق رخصة كل مشروع، سواء كان برنامجًا أو درسًا أو منتجًا ملموسًا." data-en="What sits behind a wheel? Open the design and see how the parts connect. Whether it’s code, a lesson or a physical product, open projects let you study, use, adapt and share the work under its license."></p></article>
+    <article hidden><h2 data-ar="اصنعها بنفسك" data-en="Do it yourself"></h2><p data-ar="DIY اختصار لعبارة Do It Yourself. يمكنك أن تصنع شيئًا جديدًا في البيت، أو تصلح ما لديك، أو تعدّله ليناسبك. ابدأ مثلًا بتجميع هيكل السيارة، ثم ركّب العجلات واختبر حركة التعليق." data-en="DIY stands for Do It Yourself. Build something at home, repair what you own or adapt it to your needs. Start with the buggy’s chassis, fit the wheels and test the suspension."></p></article>
+   </div>
+   <div class="storyLinks"><a class="btn primary" href="/?waitlist=1" data-ar="انضم لقائمة الانتظار" data-en="Join the waitlist"></a><a href="#roles" data-ar="كيف أشارك؟ ↓" data-en="How can I take part? ↓"></a></div>
+  </div>
+  <figure id="showcase"><span dir="ltr">OD / 01 &nbsp; + &nbsp; RC BUGGY</span><canvas aria-label="OpenDIY RC Buggy"></canvas><img src="assets/images/rc-buggy.webp" alt="RC Buggy"><figcaption data-ar="اسحب لتدوير السيارة" data-en="Drag to rotate the buggy"></figcaption></figure>
+  <div class="chapterBar" role="group" aria-label="OpenDIY"><button aria-pressed="true" data-ar="١  المجتمع" data-en="01  Community"></button><button aria-pressed="false" data-ar="٢  المصدر المفتوح" data-en="02  Open source"></button><button aria-pressed="false" data-ar="٣  اصنعها بنفسك" data-en="03  DIY"></button></div>
+ </div>
+</section>
+<section id="roles" class="section">
+ <div class="section-head"><div class="eyebrow">OpenDIY</div><h2 data-ar="ما الذي تحب أن تفعله؟" data-en="What would you like to do?"></h2><p data-ar="يمكنك أن تبدأ متعلّمًا، ثم تشارك مشروعك وخبرتك مع غيرك. اختر نقطة البداية التي تناسبك." data-en="You can start as a learner and come back to share your own build and experience. Choose a starting point."></p></div>
+ <div class="paths">
+ <a href="courses.html"><small>01 / 04</small><h3 data-ar="متعلّم" data-en="Learner"></h3><p data-ar="تعلّم مهارة جديدة من درس أو ورشة، وطبّقها في مشروع تصنعه بيديك." data-en="Pick up a skill in a course or workshop, then use it to build something of your own."></p><b data-ar="استكشف الدروس" data-en="Explore lessons"></b></a>
+ <a href="/#market"><small>02 / 04</small><h3 data-ar="مُشترٍ" data-en="Buyer"></h3><p data-ar="استكشف المحتوى التعليمي وقارن بين مكوّنات المشروع وطقم التجميع والمنتج الجاهز." data-en="Explore tutorials and compare individual parts, kits and finished builds."></p><b data-ar="استعرض السوق" data-en="Preview the marketplace"></b></a>
+ <a href="/#projects"><small>03 / 04</small><h3 data-ar="منشئ مشروعات" data-en="Creator"></h3><p data-ar="وثّق خطوات التنفيذ، وشارك ما صنعته وما تعلّمته من التجربة مع المجتمع." data-en="Document your process and share your finished work and what you learned along the way."></p><b data-ar="استلهم فكرة مشروع" data-en="Find a project idea"></b></a>
+ <a href="/?waitlist=1"><small>04 / 04</small><h3 data-ar="بائع" data-en="Seller"></h3><p data-ar="سجّل اهتمامك بعرض الأدوات والخامات وقطع الغيار التي يحتاجها الصنّاع عند افتتاح السوق." data-en="Register your interest in offering tools, materials and spare parts when the marketplace opens."></p><b data-ar="انضم كبائع" data-en="Join as a seller"></b></a>
+ </div>
+</section>
+<section class="section band" id="example"><div class="section-head"><div class="eyebrow">RC BUGGY</div><h2 data-ar="لماذا تحتاج العجلة إلى نابض؟" data-en="Why does a wheel need a spring?"></h2><p data-ar="عندما ترتفع العجلة فوق مطب، ينضغط النابض فيسمح للعجلة بالحركة مع بقاء الهيكل أكثر استقرارًا. جرّب التعليق في الورشة، ثم فكّك السيارة لترى مواضع التثبيت." data-en="As the wheel travels over a bump, the spring compresses so the chassis stays steadier. Test the suspension, then take the buggy apart to see the mounting points."></p></div><a class="btn primary" href="/?model=rc-buggy" data-ar="جرّب السيارة في الورشة" data-en="Test the buggy in 3D"></a></section>
+<section class="section" id="trust"><div class="section-head"><h2 data-ar="شارك ما تعلّمته" data-en="Share what you learned"></h2><p data-ar="اذكر صاحب التصميم الأصلي، واشرح التعديل الذي جرّبته. يمكنك إبقاء مشروعك خاصًا أو نشره للأعضاء من ملفك الشخصي. تحكّم في ظهورك في البحث واستقبال الرسائل من الإعدادات." data-en="Credit the original designer and describe what you changed. Keep your project private or publish it for members from your profile. Choose your search and messaging preferences in Settings."></p></div><a href="help.html" class="btn" data-ar="مركز المساعدة" data-en="Help center"></a></section>
     <section class="section" id="projects">
       <div class="section-head row">
         <div>
@@ -194,7 +118,7 @@
       <div class="section-head">
         <div class="eyebrow" data-ar="قائمة انتظار المجتمع" data-en="Community waitlist">قائمة انتظار المجتمع</div>
         <h2 data-ar="كن من أوائل المنضمين" data-en="Be among the first to join">كن من أوائل المنضمين</h2>
-        <p data-ar="سجّل بريدك واختر ما يهمّك لنخبرك عند افتتاح السوق. لا تحتاج إلى حساب OpenDIY." data-en="Choose your interest and leave your email to hear when the marketplace opens. No OpenDIY account is needed.">سجّل بريدك واختر ما يهمّك لنخبرك عند افتتاح السوق. لا تحتاج إلى حساب OpenDIY.</p>
+        <p data-ar="سجّل بياناتك واختر ما يهمّك لنخبرك عند افتتاح السوق. لا تحتاج إلى حساب OpenDIY." data-en="Choose your interest and share your contact details to hear when the marketplace opens. No OpenDIY account is needed.">سجّل بياناتك واختر ما يهمّك لنخبرك عند افتتاح السوق. لا تحتاج إلى حساب OpenDIY.</p>
       </div>
       <div class="form-wrap">
         <a class="btn primary" href="/?waitlist=1" data-ar="سجّل بياناتك" data-en="Join the waitlist">سجّل بياناتك</a>
@@ -207,18 +131,17 @@
       <bdi>opendiy.net</bdi>
       <span data-ar="تعلّم بالتطبيق · اصنع معًا" data-en="Learn by doing · Make together">تعلّم بالتطبيق · اصنع معًا</span>
     </div>
-    <div class="foot-links">
-      <a href="courses.html" data-ar="الكورسات" data-en="Courses">الكورسات</a>
-      <a href="content.html" data-ar="المحتوى" data-en="Content">المحتوى</a>
-      <a href="about.html" data-ar="عن المنصة" data-en="About">عن المنصة</a>
-      <a href="community.html#roles" data-ar="كيف تشارك" data-en="How to join">كيف تشارك</a>
-      <a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a>
-    </div>
+    <div class="foot-links"><a href="/#projects" data-ar="المشاريع واصنع بنفسك" data-en="Projects &amp; DIY">المشاريع واصنع بنفسك</a>
+<a href="community.html" class="here" aria-current="page" data-ar="عن المجتمع" data-en="About OpenDIY">عن المجتمع</a>
+<a href="/#market" data-ar="السوق" data-en="Marketplace">السوق</a>
+<a href="courses.html" data-ar="الكورسات والمحتوى" data-en="Courses &amp; content">الكورسات والمحتوى</a>
+<a href="help.html" data-ar="المساعدة" data-en="Help">المساعدة</a>
+<a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a><a href="/privacy.html" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a></div>
   </footer>
 
   <script src="community.js?v=18.1"></script>
 <script src="global-nav.js?v=28"></script>
-</body>
+<script src="js/three.min.js"></script><script src="story.js?v=32"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js"></script><script src="/shell.js?v=32"></script></body>
 
 </html>
 

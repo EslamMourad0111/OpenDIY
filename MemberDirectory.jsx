@@ -8,7 +8,7 @@ const reserved=new Set('index profile profiles settings members search chat cont
 export const routeHandle=()=>{const path=location.pathname.match(/^\/([a-zA-Z0-9][a-zA-Z0-9_]{2,29})\/?$/);return path&&valid(key(path[1]))&&!reserved.has(key(path[1]))?key(path[1]):''};
 export const memberLink=(handle='')=>valid(key(handle))?(reserved.has(key(handle))?'/members.html?u=@'+key(handle):'/'+key(handle)):'/search.html?type=members&lang='+t('ar','en');
 export const followingLink=()=> '/members.html?following=1&lang='+t('ar','en');
-localStorage.setItem('diyLanguage',t('ar','en'));
+localStorage.setItem('diyLanguage',JSON.stringify(t('ar','en')));localStorage.opendiyLang=t('ar','en');
 const failure=t('تعذّر الاتصال بدليل الأعضاء. حاول مرة تانية.','Could not connect to the member directory. Try again.');
 const chatFailure=t('المراسلة غير متاحة. تأكد من تفعيل الظهور والرسائل في حسابك ومن إعدادات العضو.','Messaging unavailable. Check your discovery and messaging settings and the member’s preferences.');
 function ownURL(handle){
@@ -136,7 +136,7 @@ export function Directory({sb,user}){
  sb.rpc('get_opendiy_member',{handle}).then(({data,error})=>{if(!live)return;if(error)throw error;setResults(data||[]);if(data?.length){history.replaceState(null,'',memberLink(data[0].username));document.title=data[0].display_name+' (@'+data[0].username+') · OpenDIY'}}).catch(()=>{if(live)setStatus(failure)});return()=>{live=false}
  },[user,handle]);
  return <View style={{gap:20}}>
- <header className="memberNav"><a href="./"><b>OPEN<span style={{color:'#d71934'}}>DIY</span></b></a><a href={'search.html?lang='+t('ar','en')}>{t('البحث','Search')}</a><a href={followingLink()}>{t('المتابَعون','Following')}</a><a href={'chat.html?lang='+t('ar','en')}>{t('الرسائل','Messages')}</a><a href={'profile.html?lang='+t('ar','en')}>{t('ملفي الشخصي','My profile')}</a><a href={handle?memberLink(handle)+(memberLink(handle).includes('?')?'&':'?')+'lang='+t('en','ar'):'/members.html?following=1&lang='+t('en','ar')}>{t('EN','AR')}</a></header>
+ <header className="memberNav"><a href="./"><b>OPEN<span style={{color:'#d71934'}}>DIY</span></b></a><a href={'search.html?lang='+t('ar','en')}>{t('البحث','Search')}</a><a href={followingLink()}>{t('المتابَعون','Following')}</a><a href={'profile.html?lang='+t('ar','en')}>{t('ملفي الشخصي','My profile')}</a><a href={handle?memberLink(handle)+(memberLink(handle).includes('?')?'&':'?')+'lang='+t('en','ar'):'/members.html?following=1&lang='+t('en','ar')}>{t('EN','AR')}</a><button type="button" data-drawer aria-label={t("القائمة","Menu")}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></header>
  <main>{!user?<article><h1>{t('مجتمع OpenDIY','OpenDIY community')}</h1><p>{t('سجّل دخولك عشان تشوف ملفات الأعضاء وتتابعهم.','Sign in to view and follow member profiles.')}</p><a className="memberPrimary" href="./">{t('العودة للورشة وتسجيل الدخول','Go to workshop and sign in')}</a></article>:following?<Following sb={sb}/>:<>
  <a href={memberLink()}>{t('الرجوع للبحث','Back to member search')}</a>
  <div role="status">{status||(!results?t('جاري التحميل…','Loading…'):'')}</div>{results?.length===0&&<article>{t('العضو غير متاح أو اختار إخفاء حسابه.','This member is unavailable or has hidden their profile.')}</article>}{results?.[0]&&<Profile sb={sb} member={results[0]}/>}</>}</main></View>

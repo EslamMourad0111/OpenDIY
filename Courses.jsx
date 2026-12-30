@@ -34,20 +34,20 @@ function App(){
    return ()=>{mo.disconnect();window.removeEventListener('hashchange',go)}
  },[])
  useEffect(()=>{
-   const block=document.getElementById(path==='diy'?'diy':'main')
-   if(path==='diy')block.scrollIntoView({behavior:'instant'})
+   const block=document.getElementById(['content','diy'].includes(path)?path:'main')
+   if(path==='diy'||path==='content')block.scrollIntoView({behavior:'instant'})
    else window.scrollTo({top:0,behavior:'instant'})
    block.focus({preventScroll:true})
  },[path])
- useEffect(()=>{document.title=(lesson||current)?.title?.[lang]||t('الكورسات المتقدمة والورش','Advanced courses & workshops')
+ useEffect(()=>{document.title=(lesson||current)?.title?.[lang]||heading
  document.title+=' · OpenDIY'},[path,lang])
- const heading=t('الكورسات المتقدمة','Advanced courses')
+ const heading=t('الكورسات والمحتوى','Courses & content')
  if(!current)return <>
  <div className="lead">
   <div><div className="eyebrow">{t('مجتمع OpenDIY  /  التعلّم','OpenDIY Community  /  Learning')}</div>
   <h1>{heading}</h1>
   <p>{t('اختار كورس بمشروع كامل، أو جرّب ورشة قصيرة بخامات بسيطة.','Follow a course from brief to project, or try a short hands-on workshop.')}</p></div>
-  <a className="jump" href="#diy">{t('ورش اصنع بنفسك','DIY workshops')} <svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+  <div><a className="jump" href="#content">{t("شاهد الفيديو","Watch video")} ↓</a><a className="jump" href="#diy">{t('ورش اصنع بنفسك','DIY workshops')} <svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a></div>
  </div>
  <div className="pair">{courses.map(c=><a key={c.id} className="course" href={'#'+c.id}>
  <Visual c={c}/><div className="summary">
@@ -58,6 +58,13 @@ function App(){
  <section id="diy" tabIndex="-1"><div className="eyebrow">DIY</div><h2>{t('ورش اصنع بنفسك','DIY workshops')}</h2>
  <div className="trio">{workshops.map(w=><a key={w.id} href={'#'+w.id} className="mini"><img src={photo(w.model)} alt=""/><div><h3>{w.title[lang]}</h3><span>{t('ابدأ الورشة','Start workshop')} <Arrow/></span></div></a>)}</div>
  </section>
+ <section id="content" tabIndex="-1">
+ <iframe loading="lazy" title={t('صناعة طائرة • DIY EG','Building a plane • DIY EG')} src="https://www.youtube-nocookie.com/embed/KdjH5uYVbls?rel=0" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen/>
+ <div><div className="eyebrow">DIY EG · YouTube</div><h2>{t('كيف صُنعت الطائرة؟','How was the plane built?')}</h2>
+ <p>{t('شاهد رحلة بناء الطائرة كاملة، ثم استكشف مشروعات أخرى على قناتنا.','Watch the full aircraft build, then explore more projects on our channel.')}</p>
+ <a className="btn primary" href="https://www.youtube.com/@diyeg?sub_confirmation=1" target="_blank" rel="noopener">{t('اشترك في القناة','Subscribe')}</a>
+ <a href="https://www.youtube.com/@diyeg/videos" target="_blank" rel="noopener">{t('كل الفيديوهات','All videos')}</a>
+ <a href="https://www.youtube.com/watch?v=KdjH5uYVbls" target="_blank" rel="noopener">{t('شاهد على يوتيوب','Watch on YouTube')}</a></div></section>
  </>
  const c=current, i=Number(num)
  return <>

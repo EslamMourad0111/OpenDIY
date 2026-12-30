@@ -33,7 +33,7 @@ function App(){
  const query=q.trim(), searchable=query.replace(/^@/,'').length>=1;
  const local=useMemo(()=>searchable?searchLocal(query):{products:[],projects:[],courses:[]},[query,searchable]);
  useEffect(()=>{let live=true;let subscription;
- (async()=>{try{const cfg=window.OPENDIY_SUPABASE,sb=window.supabase.createClient(cfg.url,cfg.anonKey);const {data:{user},error}=await sb.auth.getUser();
+ (async()=>{try{const cfg=window.OPENDIY_SUPABASE,sb=window.OpenDIYClient;const {data:{user},error}=await sb.auth.getUser();
  if(!live)return;
  if(!user){setAuth({state:'guest',sb,user:null,own:''});return}
  const own=await sb.from('member_directory').select('username').eq('owner',user.id).maybeSingle();if(!live)return;
@@ -60,7 +60,7 @@ function App(){
  const memberLoading=keys.includes('members')&&searchable&&auth.state==='ready'&&(member.query!==query||member.state==='loading');
  const memberWarning=keys.includes('members')&&searchable&&(auth.state!=='ready'||member.state==='error');
  return <View style={{gap:20}}>
- <header className="memberNav searchHeader"><a href="./"><b>OPEN<span style={{color:'#d71934'}}>DIY</span></b></a><a href="./#market">{t('السوق','Marketplace')}</a><a href={followingLink()}>{t('المتابَعون','Following')}</a><a href={url('chat.html')}>{t('الرسائل','Messages')}</a><a href={url('profile.html')}>{t('ملفي الشخصي','My profile')}</a><a href={'search.html?'+new URLSearchParams({q,type:tab,lang:t('en','ar')})}>{t('EN','AR')}</a></header>
+ <header className="memberNav searchHeader"><a href="./"><b>OPEN<span style={{color:'#d71934'}}>DIY</span></b></a><a href="./#market">{t('السوق','Marketplace')}</a><a href={followingLink()}>{t('المتابَعون','Following')}</a><a href={url('profile.html')}>{t('ملفي الشخصي','My profile')}</a><a href={'search.html?'+new URLSearchParams({q,type:tab,lang:t('en','ar')})}>{t('EN','AR')}</a><button type="button" data-drawer aria-label={t("القائمة","Menu")}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></header>
  <main className="globalMain">
  <h1>{t('ابحث في OpenDIY','Search OpenDIY')}</h1>
  <form className="globalSearchForm" onSubmit={e=>{e.preventDefault();input.current?.focus()}}>

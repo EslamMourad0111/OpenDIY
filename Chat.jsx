@@ -46,7 +46,7 @@ function Chat({sb,user}){
  }
  const all=Array.from(new Map([...history,...messages].map(m=>[m.id,m])).values()).sort((a,b)=>a.id-b.id);
  return <View style={{gap:20}}>
- <header className="memberNav"><a href="./"><b>OPEN<span style={{color:'#d71934'}}>DIY</span></b></a><a href={"search.html?lang="+t("ar","en")}>{t('البحث','Search')}</a><a href={profile}>{t('ملفي','My profile')}</a><a href={'chat.html?'+new URLSearchParams({...url.get('u')&&{u:url.get('u')},lang:t('en','ar')})}>{t('EN','AR')}</a></header>
+ <header className="memberNav"><a href="./"><b>OPEN<span style={{color:'#d71934'}}>DIY</span></b></a><a href={"search.html?lang="+t("ar","en")}>{t('البحث','Search')}</a><a href={profile}>{t('ملفي','My profile')}</a><a href={'chat.html?'+new URLSearchParams({...url.get('u')&&{u:url.get('u')},lang:t('en','ar')})}>{t('EN','AR')}</a><button type="button" data-drawer aria-label={t("القائمة","Menu")}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></header>
  <h1>{t('الرسائل الخاصة','Messages')}</h1>
  {!user?<article><p>{t('سجّل دخولك عشان تستخدم الرسائل.','Sign in to use messages.')}</p><a className="memberPrimary" href="./">{t('تسجيل الدخول من الورشة','Sign in from workshop')}</a></article>:<>
  <p>{t('تقدر تبدأ محادثة من ملف عضو وافق على استقبال الرسائل.','Start a conversation from a member profile that accepts messages.')} <a className="memberOutline" href={memberLink()}>{t('ابحث عن عضو','Find a member')}</a></p>
@@ -61,5 +61,5 @@ function Chat({sb,user}){
  <div role="status">{status}</div></>}
  </View>
 }
-async function boot(){const cfg=window.OPENDIY_SUPABASE,sb=window.supabase.createClient(cfg.url,cfg.anonKey);const {data:{user}}=await sb.auth.getUser();root.render(<Chat sb={sb} user={user}/>);if(user)sb.auth.onAuthStateChange((_e,s)=>{if(!s||s.user.id!==user.id)location.reload()})}
+async function boot(){const cfg=window.OPENDIY_SUPABASE,sb=window.OpenDIYClient;const {data:{user}}=await sb.auth.getUser();root.render(<Chat sb={sb} user={user}/>);if(user)sb.auth.onAuthStateChange((_e,s)=>{if(!s||s.user.id!==user.id)location.reload()})}
 boot().catch(()=>root.render(<p>{fail}</p>))

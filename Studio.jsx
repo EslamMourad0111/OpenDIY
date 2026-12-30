@@ -1,3 +1,4 @@
+import {catalog} from './searchCatalog.js'
 // npm i react@19.2.6 react-dom@19.2.6 react-native-web@0.21.2
 // npx esbuild@0.28.0 Studio.jsx --bundle --minify --outfile=studio.js
 import React,{useState} from 'react'
@@ -14,7 +15,7 @@ const row={flexDirection:'row',alignItems:'center',justifyContent:'space-between
 const home=<a href="./"><b>OPEN<span style={{color:'#ec243b'}}>DIY</span></b>　{t('الورشة','Workshop')}</a>
 const fail=t('تعذّر الاتصال بالاستوديو. راجع إعداد قاعدة البيانات أو حاول تاني.','Studio unavailable. Check database setup or retry.')
 const cfg=window.OPENDIY_SUPABASE
-const sb=window.supabase?.createClient(cfg.url,cfg.anonKey)
+const sb=window.OpenDIYClient
 const table=()=>sb.from('maker_studios')
 async function compress(file,cover,avatar=false){
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000)throw Error()
@@ -81,7 +82,8 @@ function Studio({user,initial,name,avatar}){
  }
  const locked=busy||!!edit
  const settings=new URLSearchParams(location.search).get('settings')==='1'
- const nav=<header className="studioNav">{home}<a href={'/search.html?lang='+t('ar','en')}>{t('البحث','Search')}</a><a href={'/chat.html?lang='+t('ar','en')}>{t('الرسائل','Messages')}</a><a href={followingLink()}>{t('المتابَعون','Following')}</a><a href={'?'+new URLSearchParams({...settings&&{settings:'1'},lang:t('en','ar')})}>{t('EN','AR')}</a><details className="studioMenu"><summary aria-label={t('القائمة','Menu')}><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav><a href={'/profile.html?settings=1&lang='+t('ar','en')}>{t('الإعدادات','Settings')}</a><a href={'/profile.html?lang='+t('ar','en')}>{t('ملفي الشخصي','My profile')}</a><a href="/courses.html">{t('الكورسات','Courses')}</a><a href="/help.html">{t('المساعدة','Help')}</a><button onClick={async()=>{if((await sb.auth.signOut()).error)msg(fail)}}>{t('تسجيل الخروج','Sign out')}</button></nav></details></header>
+ const [saved,showSaved]=useState(false)
+ const nav=<header className="studioNav">{home}<a href={'/search.html?lang='+t('ar','en')}>{t('البحث','Search')}</a><a href={'?'+new URLSearchParams({...settings&&{settings:'1'},lang:t('en','ar')})}>{t('EN','AR')}</a><button type="button" data-drawer aria-label={t("القائمة","Menu")}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></header>
  if(settings)return <View style={{gap:18}}>{nav}<MemberSettings sb={sb} user={user} name={p.name} settings profileBio={p.bio||''} onSaveBio={value=>save({...p,bio:value})}/><div role="status">{busy?t('جاري الحفظ…','Saving…'):error}</div></View>
  return <View style={{gap:18}}>
  {nav}
@@ -90,6 +92,11 @@ function Studio({user,initial,name,avatar}){
  <View style={row}><Text accessibilityRole="header" style={{fontSize:32,fontWeight:'bold',color:'inherit',flexShrink:1,overflowWrap:'anywhere'}}>{p.name}</Text></View>
  <MemberSettings sb={sb} user={user} name={p.name}/>
  {p.bio&&<p style={{overflowWrap:'anywhere'}}>{p.bio}</p>}
+ <nav className="myTabs">
+ <button aria-pressed={!saved} onClick={()=>showSaved(false)}>{t('مشاريعي','Projects')}</button>
+ <button aria-pressed={saved} onClick={()=>showSaved(true)}>{t('المحفوظات','Saved')}</button>
+ <a href={'/chat.html?lang='+t('ar','en')}>{t('الرسائل','Messages')}</a></nav>
+ {saved?<Bookmarks user={user}/>:<>
  <View style={row}><h2>{t('مشاريعي','My projects')} · {p.projects.length}</h2>
  <Pressable accessibilityRole="button" disabled={locked} style={{backgroundColor:'#cc102d',borderRadius:9,padding:15,opacity:locked?.55:1}} onPress={()=>setEdit({id:crypto.randomUUID()})}><Text style={{color:'white',fontWeight:'bold'}}>＋ {t('مشروع جديد','New project')}</Text></Pressable></View>
  <small>{t('مشاريعك خاصة إلا لو اخترت نشرها. المشاريع المنشورة بتظهر للأعضاء لو ملفك ظاهر في البحث.','Projects are private unless you publish them. Published projects are visible to members when your profile is discoverable.')}</small>
@@ -107,7 +114,21 @@ function Studio({user,initial,name,avatar}){
  {edit.profile?<small>{t('لو ملفك ظاهر، تغيير اسمك هيحدّث اسمك في البحث.','If your profile is discoverable, changing your name updates it in search.')}</small>:<label className="publishCheck"><input type="checkbox" name="published" defaultChecked={!!edit.published}/>{t('نشر المشروع في ملفي وفي تحديثات المتابعين','Publish project on my profile and in followers’ updates')}</label>}<View style={row}><button disabled={busy}><b>{t('حفظ','Save')}</b></button><button disabled={busy} type="button" onClick={()=>{setEdit(null);msg('')}}>{t('إلغاء','Cancel')}</button></View></form>}
  <div style={{display:'grid',gap:16,gridTemplateColumns:'repeat(auto-fit,minmax(min(300px,100%),1fr))'}}>
  {p.projects.map(x=><article key={x.id}><Photo src={x.image}/><h3>{x.title}</h3><small>{x.published?t("منشور","Published"):t("خاص","Private")}</small><p>{x.body}</p><View style={row}><button disabled={locked} onClick={()=>save({...p,projects:p.projects.map(y=>y.id===x.id?{...y,published:!y.published,publishedAt:y.published?null:new Date().toISOString()}:y)})}>{x.published?t('إلغاء النشر','Unpublish'):t('نشر','Publish')}</button><button disabled={locked} onClick={()=>{setEdit(x);window.scrollTo(0,300)}}>{t('تعديل','Edit')}</button><button disabled={locked} onClick={()=>confirm(t('حذف المشروع؟','Delete project?'))&&save({...p,projects:p.projects.filter(y=>y.id!==x.id)})}>{t('حذف','Delete')}</button></View></article>)}
- {!p.projects.length&&!edit&&<article>{t('ابدأ بأول مشروع ليك. ضيف اسمه وصورته واحكي عملته إزاي.','Add your first build with a photo and the story behind it.')}</article>}</div></View>
+ {!p.projects.length&&!edit&&<article>{t('ابدأ بأول مشروع ليك. ضيف اسمه وصورته واحكي عملته إزاي.','Add your first build with a photo and the story behind it.')}</article>}</div></>}</View>
+}
+function Bookmarks({user}){
+ const [data,set]=useState(null)
+ React.useEffect(()=>{
+  let live=true
+  sb.from('user_state').select('state').eq('user_id',user.id).maybeSingle()
+  .then(({data,error})=>{if(live)set(error?false:data?.state||{})},()=>{if(live)set(false)})
+  return ()=>{live=false}
+ },[user.id])
+ if(!data)return <p role="status">{data===null?t('جارٍ التحميل…','Loading…'):t('تعذّر تحميل المحفوظات. حاول مجددًا.','Could not load saved items. Try again.')}</p>
+ const entries=['saved','favorites'].flatMap(k=>catalog.filter(c=>Array.isArray(data[k])&&data[k].includes(c.id)).map(c=>({...c,market:k==='favorites'})))
+ return <section><h2>{t('المحفوظات','Saved')} · {entries.length}</h2>
+ {entries.map(c=><a key={c.slug+c.market} className="myItem" href={'/?lang='+t('ar','en')+'&'+(c.market?'listing=':'model=')+c.slug+(c.market?'#market':'')}><img alt="" src={'/assets/images/thumbs/'+c.slug+'.webp'}/><div>{c[t('ar','en')].name}<small>{c.market?t('السوق','Marketplace'):t('مشروع تفاعلي','Interactive project')}</small></div></a>)}
+ {!entries.length&&<a className="myItem" href="/#projects">{t('احفظ مشروعًا من المكتبة ليظهر هنا.','Save a project from the library to see it here.')}</a>}</section>
 }
 async function boot(){
  const {data:{user}}=await sb.auth.getUser()
@@ -117,8 +138,8 @@ async function boot(){
  if(r.error){
  const result=await sb.from('profiles').select('display_name,avatar_url').eq('id',user.id).maybeSingle()
  const display=result.data?.display_name||user.user_metadata?.full_name||'Maker'
- return root.render(<><View style={row}>{home}<a href={"chat.html?lang="+t("ar","en")}>{t("الرسائل","Messages")}</a><a href={"search.html?lang="+t("ar","en")}>{t("البحث","Search")}</a><a href="courses.html">{t('الكورسات','Courses')}</a><button onClick={()=>sb.auth.signOut()}>{t('خروج','Sign out')}</button></View>
- <h1 style={{marginBottom:60}}>{t('ملفي الشخصي','My profile')}</h1>
+ return root.render(<><View style={row}>{home}<a href={"chat.html?lang="+t("ar","en")}>{t("الرسائل","Messages")}</a><a href={"search.html?lang="+t("ar","en")}>{t("البحث","Search")}</a><a href="courses.html">{t('الكورسات','Courses')}</a><button type="button" data-drawer aria-label={t("القائمة","Menu")}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></View>
+ <Bookmarks user={user}/><h1 style={{marginBottom:60}}>{t('ملفي الشخصي','My profile')}</h1>
  <form onSubmit={async e=>{
  e.preventDefault()
  const f=e.currentTarget, display_name=f.elements.display.value.trim()

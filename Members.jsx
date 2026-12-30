@@ -6,7 +6,7 @@ document.body.classList.toggle('light',(localStorage.diyTheme||'').includes('lig
 const root=createRoot(document.querySelector('#root'));
 async function boot(){
  const cfg=window.OPENDIY_SUPABASE;
- const sb=window.supabase.createClient(cfg.url,cfg.anonKey);
+ const sb=window.OpenDIYClient;
  const {data:{user}}=await sb.auth.getUser();
  root.render(<Directory sb={sb} user={user}/>);
  if(user)sb.auth.onAuthStateChange((_event,session)=>{if(!session||session.user.id!==user.id)location.reload()});

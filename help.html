@@ -22,7 +22,7 @@ main .page-hero{background:var(--surface);padding-top:calc(var(--head) + 48px)}
 .faq a{color:var(--r);text-decoration:underline}
 #query{display:block;width:100%;max-width:680px;background:var(--tile);border:1px solid var(--edge);color:inherit;padding:16px;font:inherit;border-radius:10px;margin-top:10px}
 @media(max-width:800px){.intro{grid-template-columns:1fr}}
-</style><style>@media(min-width:961px) and (max-width:1350px){header nav{gap:1vw}header nav a{font-size:13px}header{padding-inline:3%}}</style></head>
+</style><style>@media(min-width:961px) and (max-width:1350px){header nav{gap:1vw}header nav a{font-size:13px}header{padding-inline:3%}}</style><link rel="stylesheet" href="/shell.css?v=32"></head>
 
 <body>
   <a class="skip" href="#main" data-ar="تخطّ إلى المحتوى" data-en="Skip to content">تخطّ إلى المحتوى</a>
@@ -58,15 +58,13 @@ main .page-hero{background:var(--surface);padding-top:calc(var(--head) + 48px)}
       </svg>
     </a>
 
-    <nav id="nav" aria-label="Primary">
-      <a href="/" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
-      <a href="courses.html" data-ar="الكورسات" data-en="Courses">الكورسات</a>
-      <a href="content.html" data-ar="المحتوى" data-en="Content">المحتوى</a>
-      <a href="about.html"  data-ar="عن المنصة" data-en="About">عن المنصة</a>
-      <a href="community.html#roles" data-ar="كيف تشارك" data-en="How to join">كيف تشارك</a>
-      <a href="/#projects" data-ar="أفكار مشاريع" data-en="Projects">أفكار مشاريع</a>
-      <a href="help.html" class="here" data-ar="المساعدة" data-en="Help">المساعدة</a><a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a>
-      <button id="themeSwitch" type="button" aria-label="تبديل المظهر">
+    <nav id="nav" aria-label="OpenDIY"><a href="/" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+<a href="/#projects" data-ar="المشاريع واصنع بنفسك" data-en="Projects &amp; DIY">المشاريع واصنع بنفسك</a>
+<a href="community.html" data-ar="عن المجتمع" data-en="About OpenDIY">عن المجتمع</a>
+<a href="/#market" data-ar="السوق" data-en="Marketplace">السوق</a>
+<a href="courses.html" data-ar="الكورسات والمحتوى" data-en="Courses &amp; content">الكورسات والمحتوى</a>
+<a href="help.html" class="here" aria-current="page" data-ar="المساعدة" data-en="Help">المساعدة</a>
+<a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a><button id="themeSwitch" type="button" aria-label="تبديل المظهر">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
         <span data-ar="المظهر الفاتح" data-en="Light mode">المظهر الفاتح</span>
       </button>
@@ -86,6 +84,8 @@ main .page-hero{background:var(--surface);padding-top:calc(var(--head) + 48px)}
 <details><summary  data-ar="نسيت كلمة المرور" data-en="I forgot my password">نسيت كلمة المرور</summary><p  data-ar="من تسجيل الدخول اختار نسيت كلمة المرور، واكتب بريدك وافتح أحدث رابط وصلك. لو سجلت بجوجل، استخدم نفس حساب جوجل." data-en="Choose Forgot password at sign-in, enter your email and open the latest reset link. If you joined with Google, use the same Google account.">من تسجيل الدخول اختار نسيت كلمة المرور، واكتب بريدك وافتح أحدث رابط وصلك. لو سجلت بجوجل، استخدم نفس حساب جوجل.</p><a href="/" data-ar="الرئيسية" data-en="Home">الرئيسية</a></details>
 <details><summary  data-ar="إزاي أغيّر الغلاف؟" data-en="How do I change my cover?">إزاي أغيّر الغلاف؟</summary><p  data-ar="افتح ملفك واضغط تغيير الغلاف. اختار صورة أفقية بنسبة ٣ إلى ١، بصيغة JPG أو PNG أو WebP، بحد أقصى ١٠ ميجا. الصورة بتتقص من المنتصف." data-en="Open your profile and select Change cover. Choose a landscape JPG, PNG or WebP up to 10 MB. A 3:1 image works best. The crop is centered.">افتح ملفك واضغط تغيير الغلاف. اختار صورة أفقية بنسبة ٣ إلى ١، بصيغة JPG أو PNG أو WebP، بحد أقصى ١٠ ميجا. الصورة بتتقص من المنتصف.</p><a href="profile.html" data-ar="ملفي" data-en="Profile">ملفي</a></details>
 <details><summary  data-ar="إزاي أضيف مشروع ومين يقدر يشوفه؟" data-en="How do I add a project and who can see it?">إزاي أضيف مشروع ومين يقدر يشوفه؟</summary><p  data-ar="من ملفك اختار مشروع جديد، واكتب اسم المشروع. ممكن تضيف وصف وصورة قبل الحفظ. المشروع خاص بيك ومش بيتعرض للبيع تلقائيًا." data-en="Select New project on your profile, enter a title and optionally add a description and photo. Save to your private collection. This does not list it for sale.">من ملفك اختار مشروع جديد، واكتب اسم المشروع. ممكن تضيف وصف وصورة قبل الحفظ. المشروع خاص بيك ومش بيتعرض للبيع تلقائيًا.</p><a href="profile.html" data-ar="مشاريعي" data-en="My projects">مشاريعي</a></details>
+<details><summary data-ar="كيف أجرّب حركة السيارة والذراع؟" data-en="How do I test the buggy and robot arm?">كيف أجرّب حركة السيارة والذراع؟</summary><p data-ar="افتح المجسّم في الورشة وهو مجمّع. اختر «اختبر القيادة» ثم الأنوار أو الصوت للسيارة. للذراع، اختر محورًا وحرّك شريط الزاوية أو اختر «حرّك الذراع». المس أي قطعة أو مرّر عليها المؤشر لمعرفة اسمها." data-en="Open the assembled model in the workshop. Choose Test drive, Lights or Sound on the buggy. For the arm, choose an axis and change its angle, or select Move arm. Hover or tap a part to see its name."></p></details>
+<details><summary data-ar="أين أجد الرسائل والمحفوظات؟" data-en="Where are messages and saved projects?">أين أجد الرسائل والمحفوظات؟</summary><p data-ar="سجّل دخولك، ثم اختر «ملفي الشخصي» من القائمة الجانبية. ستجد الرسائل والمحفوظات بجوار مشروعاتك." data-en="Sign in, then select My profile in the side menu. Messages and Saved are next to your projects."></p></details>
 <details><summary  data-ar="إزاي أفكّ المجسم؟" data-en="How do I explore the parts?">إزاي أفكّ المجسم؟</summary><p  data-ar="حرّك عجلة الماوس فوق المجسّم لفكّه وتجميعه، أو استخدم زر التفكيك. للتمرير في الصفحة حرّك المؤشر بعيد عن المجسم." data-en="Scroll over the model to separate or assemble its parts, or use Take it apart. Move the pointer off the model to scroll the page.">حرّك عجلة الماوس فوق المجسّم لفكّه وتجميعه، أو استخدم زر التفكيك. للتمرير في الصفحة حرّك المؤشر بعيد عن المجسم.</p><a href="/#projects" data-ar="استكشف المشاريع" data-en="Explore projects">استكشف المشاريع</a></details>
 <details><summary  data-ar="هل أقدر أشتري أو أبيع دلوقتي؟" data-en="Can I buy or sell today?">هل أقدر أشتري أو أبيع دلوقتي؟</summary><p  data-ar="السوق قسم فرعي للبيع والشراء داخل مجتمع OpenDIY ولسه ما اتفتحش. الأسعار تقديرية والطلبات والدفع مش متاحين حاليًا. اختار دورك في قائمة الانتظار عشان تعرف موعد الافتتاح." data-en="The marketplace is a section of the OpenDIY Community. It has not launched yet. Prices are estimates. Orders and payments are not open. Select your role on the waitlist for launch updates.">السوق قسم فرعي للبيع والشراء داخل مجتمع OpenDIY ولسه ما اتفتحش. الأسعار تقديرية والطلبات والدفع مش متاحين حاليًا. اختار دورك في قائمة الانتظار عشان تعرف موعد الافتتاح.</p><a href="about.html" data-ar="عن المنصة" data-en="About OpenDIY">عن المنصة</a></details><div hidden id="empty" role="status"><p  data-ar="مفيش نتائج. جرّب كلمة أقصر زي «غلاف»." data-en="No results. Try a shorter search such as “cover”.">مفيش نتائج. جرّب كلمة أقصر زي «غلاف».</p></div></section></main>
 <script>
@@ -107,18 +107,17 @@ document.querySelector('#query').oninput=function(){
       <bdi>opendiy.net</bdi>
       <span data-ar="تعلّم بالتطبيق · اصنع معًا" data-en="Learn by doing · Make together">تعلّم بالتطبيق · اصنع معًا</span>
     </div>
-    <div class="foot-links">
-      <a href="courses.html" data-ar="الكورسات" data-en="Courses">الكورسات</a>
-      <a href="content.html" data-ar="المحتوى" data-en="Content">المحتوى</a>
-      <a href="about.html" data-ar="عن المنصة" data-en="About">عن المنصة</a>
-      <a href="community.html#roles" data-ar="كيف تشارك" data-en="How to join">كيف تشارك</a>
-      <a href="help.html" data-ar="المساعدة" data-en="Help">المساعدة</a><a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a>
-    </div>
+    <div class="foot-links"><a href="/#projects" data-ar="المشاريع واصنع بنفسك" data-en="Projects &amp; DIY">المشاريع واصنع بنفسك</a>
+<a href="community.html" data-ar="عن المجتمع" data-en="About OpenDIY">عن المجتمع</a>
+<a href="/#market" data-ar="السوق" data-en="Marketplace">السوق</a>
+<a href="courses.html" data-ar="الكورسات والمحتوى" data-en="Courses &amp; content">الكورسات والمحتوى</a>
+<a href="help.html" class="here" aria-current="page" data-ar="المساعدة" data-en="Help">المساعدة</a>
+<a href="/?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a><a href="/privacy.html" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a></div>
   </footer>
 
   <script src="community.js?v=18.1"></script>
 <script src="global-nav.js?v=28"></script>
-</body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js"></script><script src="/shell.js?v=32"></script></body>
 
 </html>
 

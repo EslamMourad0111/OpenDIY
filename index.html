@@ -22,15 +22,16 @@ html[lang=ar] .helpEn,html[lang=en] .helpAr,#intro #cat{display:none!important}
 @media(max-width:700px){#intro h1{font-size:clamp(30px,9vw,44px)}#intro .welcome{width:100%;text-align:center}}
 @media(min-width:1201px){header #nav{overflow:visible;gap:clamp(8px,.85vw,19px)}header #nav button{font-size:clamp(12px,.91vw,15px)}}
 @media(min-width:1201px) and (max-width:1480px){header{padding-inline:2%}header .brand svg{width:120px}header .tools{gap:6px}}
-</style></head>
+</style><link rel="stylesheet" href="/motion.css?v=32"><link rel="stylesheet" href="/shell.css?v=32"></head>
 <body>
 <noscript><p>فعّل JavaScript لعرض الورشة. <a href="community.html#waitlist">قائمة الانتظار</a></p></noscript>
 <div id="root"></div>
 <script src="js/three.min.js"></script>
-<script src="react-workshop.js?v=29"></script>
+<script src="/motion.js?v=32"></script>
+<script src="react-workshop.js?v=32"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script src="auth.js?v=31"></script>
+<script src="supabase-config.js"></script><script src="/shell.js?v=32"></script>
+<script src="auth.js?v=32"></script>
 <script>
 function welcome(){
 const cat=document.querySelector('#intro #cat');
@@ -40,13 +41,4 @@ el.innerHTML='<div class="helpAr"><b>مجتمع OpenDIY</b><span>استكشف ا
 cat.before(el)
 }
 window.addEventListener('load',welcome)
-function memberNav(){
- const nav=document.querySelector('#nav');if(!nav||nav.querySelector('#memberChatNav'))return;
- const chat=document.createElement('button');chat.type='button';chat.id='memberChatNav';
- chat.innerHTML='<span class="helpAr">الرسائل</span><span class="helpEn">Messages</span>';
- chat.addEventListener('click',()=>location.assign('chat.html?lang='+document.documentElement.lang));
- const course=Array.from(nav.querySelectorAll('button')).find(b=>b.textContent.includes('Courses'));
- if(course)course.after(chat);else nav.append(chat);
-}
-window.addEventListener('load',memberNav)
 </script><script src="global-nav.js?v=29"></script></body></html>
