@@ -1,77 +1,143 @@
 import React,{useEffect,useState} from 'react';
-import {View,Text} from 'react-native-web';
+import {View} from 'react-native-web';
 export const ar=(new URLSearchParams(location.search).get('lang')||localStorage.diyLanguage||'ar').includes('ar');
 export const t=(a,b)=>ar?a:b;
-export const memberLink=(handle='')=>handle?'members.html?'+new URLSearchParams({u:handle,lang:t('ar','en')}):'search.html?'+new URLSearchParams({type:'members',lang:t('ar','en')});
-const key=(value)=>value.trim().replace(/^@/,'').toLowerCase();
+const key=(value)=>String(value||'').trim().replace(/^@/,'').toLowerCase();
 const valid=(value)=>/^[a-z0-9][a-z0-9_]{2,29}$/.test(value);
+const reserved=new Set('index profile profiles settings members search chat content community about courses help privacy assets js src licenses api admin 404 login signup account marketplace projects following waitlist robots sitemap'.split(' '));
+export const routeHandle=()=>{const path=location.pathname.match(/^\/([a-zA-Z0-9][a-zA-Z0-9_]{2,29})\/?$/);return path&&valid(key(path[1]))&&!reserved.has(key(path[1]))?key(path[1]):''};
+export const memberLink=(handle='')=>valid(key(handle))?(reserved.has(key(handle))?'/members.html?u=@'+key(handle):'/'+key(handle)):'/search.html?type=members&lang='+t('ar','en');
+export const followingLink=()=> '/members.html?following=1&lang='+t('ar','en');
+localStorage.setItem('diyLanguage',t('ar','en'));
 const failure=t('تعذّر الاتصال بدليل الأعضاء. حاول مرة تانية.','Could not connect to the member directory. Try again.');
-export function MemberSettings({sb,user,name}){
- const [directory,setDirectory]=useState(null),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
- const [editing,setEditing]=useState(false);
- async function load(){
-  setStatus('');setBusy(true);
-  try{const {data,error}=await sb.from('member_directory').select('username,display_name,bio,discoverable,allow_messages').eq('owner',user.id).single();if(error)throw error;setDirectory(data)}
-  catch{setStatus(failure)}finally{setBusy(false)}
- }
- useEffect(()=>{load()},[user.id]);
- async function save(e){
-  e.preventDefault();const f=new FormData(e.currentTarget);
-  const username=key(f.get('username')),display_name=f.get('display_name').trim(),bio=f.get('bio').trim(),discoverable=f.has('discoverable'),allow_messages=f.has('allow_messages');
-  if(!valid(username)){setStatus(t('استخدم ٣–٣٠ حرف إنجليزي أو رقم أو _، والبداية حرف أو رقم.','Use 3–30 English letters, numbers or _, starting with a letter or number.'));return}
-  if(!display_name){setStatus(t('اكتب اسم العرض.','Enter your display name.'));return}
+const chatFailure=t('المراسلة غير متاحة. تأكد من تفعيل الظهور والرسائل في حسابك ومن إعدادات العضو.','Messaging unavailable. Check your discovery and messaging settings and the member’s preferences.');
+function ownURL(handle){
+ const url=new URL(location.href);url.searchParams.delete('u');url.searchParams.set('lang',t('ar','en'));
+ if(valid(handle))history.replaceState(null,'',url.pathname+'?'+url.searchParams.toString()+'#@'+handle);
+}
+function PasswordSettings({sb,user}){
+ const [busy,setBusy]=useState(false),[status,setStatus]=useState('');
+ const emailProvider=user.app_metadata?.providers?.includes('email')||user.app_metadata?.provider==='email';
+ async function change(e){
+  e.preventDefault();if(busy)return;const form=e.currentTarget,f=new FormData(form),current=String(f.get('current')),password=String(f.get('password')),confirm=String(f.get('confirm'));
+  if(password.length<8||password!==confirm){setStatus(t('كلمة السر الجديدة لازم تكون ٨ حروف على الأقل ومتطابقة مع التأكيد.','Use at least 8 characters and make sure both new passwords match.'));return}
+  if(password===current){setStatus(t('اختار كلمة سر مختلفة.','Choose a different password.'));return}
   setBusy(true);setStatus('');
   try{
-   const {data,error}=await sb.from('member_directory').update({username,display_name,bio,discoverable,allow_messages}).eq('owner',user.id).select('username,display_name,bio,discoverable,allow_messages').single();
-   if(error){if(error.code==='23505'){setStatus(t('الاسم ده مستخدم بالفعل. جرّب اسم تاني.','That username is taken. Try another.'));return}throw error}
-   setDirectory(data);setEditing(false);setStatus(t('تم حفظ إعدادات حسابك.','Member settings saved.'));
+   const reauth=await sb.auth.signInWithPassword({email:user.email,password:current});
+   if(reauth.error||reauth.data.user?.id!==user.id){setStatus(t('كلمة السر الحالية غير صحيحة، أو الحساب يحتاج استعادة كلمة السر.','Current password is incorrect, or the account requires password recovery.'));return}
+   const {error}=await sb.auth.updateUser({password});if(error)throw error;
+   form.reset();setStatus(t('تم تغيير كلمة السر بنجاح.','Password changed successfully.'));
+  }catch{setStatus(t('لم يتم تغيير كلمة السر. جرّب رابط الاستعادة.','Password was not changed. Try the recovery link.'))}finally{setBusy(false)}
+ }
+ async function reset(){
+  if(busy||!user.email)return;setBusy(true);setStatus('');
+  try{const {error}=await sb.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin+'/?auth=recovery'});if(error)throw error;setStatus(t('تم طلب رابط استعادة كلمة السر على بريد حسابك.','Password recovery link requested for your account email.'))}
+  catch{setStatus(t('تعذّر إرسال رابط الاستعادة. حاول تاني.','Could not request a recovery link. Try again.'))}finally{setBusy(false)}
+ }
+ return <section className="settingsCard"><h2>{t('كلمة السر والأمان','Password & security')}</h2>
+ {emailProvider?<form className="memberForm" onSubmit={change}><label>{t('كلمة السر الحالية','Current password')}<input type="password" name="current" required autoComplete="current-password"/></label><label>{t('كلمة السر الجديدة','New password')}<input type="password" name="password" required minLength={8} autoComplete="new-password"/></label><label>{t('تأكيد كلمة السر الجديدة','Confirm new password')}<input type="password" name="confirm" required minLength={8} autoComplete="new-password"/></label><button className="memberPrimary" disabled={busy}>{t('تغيير كلمة السر','Change password')}</button></form>:<p>{t('لو بتسجّل الدخول عن طريق Google، استخدم رابط الاستعادة لتعيين كلمة سر للحساب.','If you sign in with Google, use the recovery link to set an account password.')}</p>}
+ <button className="memberOutline" disabled={busy||!user.email} onClick={reset}>{t('نسيت كلمة السر / إرسال رابط استعادة','Forgot password / Send recovery link')}</button><p role="status">{busy?t('لحظات…','Working…'):status}</p></section>
+}
+export function MemberSettings({sb,user,name,settings=false,profileBio='',onSaveBio}){
+ const [directory,setDirectory]=useState(null),[status,setStatus]=useState(''),[busy,setBusy]=useState(false),[section,setSection]=useState(new URLSearchParams(location.search).get('section')==='privacy'?'privacy':'identity');
+ async function load(){
+  setStatus('');setBusy(true);
+  try{const {data,error}=await sb.from('member_directory').select('username,display_name,bio,discoverable,allow_messages').eq('owner',user.id).single();if(error)throw error;setDirectory(data);ownURL(data.username)}
+  catch{setStatus(failure)}finally{setBusy(false)}
+ }
+ useEffect(()=>{load()},[user.id,name]);
+ async function saveFields(fields){
+  if(busy)return;setBusy(true);setStatus('');
+  try{
+   const {data,error}=await sb.from('member_directory').update(fields).eq('owner',user.id).select('username,display_name,bio,discoverable,allow_messages').single();
+   if(error){if(error.code==='23505'){setStatus(t('الاسم ده مستخدم بالفعل. جرّب اسم تاني.','That username is taken. Try another.'));return}if(error.message?.includes('RESERVED_USERNAME')){setStatus(t('اسم المستخدم محجوز.','Username is reserved.'));return}throw error}
+   setDirectory(data);ownURL(data.username);setStatus(t('تم حفظ إعدادات حسابك.','Account settings saved.'));
   }catch{setStatus(failure)}finally{setBusy(false)}
  }
- return <section className="memberBox" aria-label={t('حساب المجتمع','Community identity')}>
-  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
-   <div><small>{t('حساب المجتمع','Community identity')}</small>{directory&&<h2 className="handle" dir="ltr">@{directory.username}</h2>}</div>
-   {directory&&<button className="memberOutline" disabled={busy} onClick={()=>{setEditing(!editing);setStatus('')}}>{editing?t('إلغاء','Cancel'):t('تعديل اسم المستخدم','Edit username')}</button>}
-  </View>
-  {directory&&<><p>{directory.discoverable?t('حسابك ظاهر للأعضاء في البحث.','Members can find your profile in search.'):t('حسابك مخفي من البحث حاليًا. فعّل الظهور عشان الأعضاء يلاقوك.','Your profile is hidden from search. Enable discovery so members can find you.')}</p>
-  {directory.discoverable&&<a className="memberOutline" href={memberLink(directory.username)}>{t('عرض الملف القابل للمشاركة','View shareable profile')}</a>}
-  {editing&&<form className="memberForm" onSubmit={save}>
-   <label>{t('اسم المستخدم','Username')}<input dir="ltr" name="username" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={31} required defaultValue={directory.username}/></label>
-   <label>{t('الاسم اللي هيظهر للأعضاء','Name shown to members')}<input name="display_name" maxLength={80} required defaultValue={directory.display_name||name}/></label>
-   <label>{t('نبذة للأعضاء (اختياري)','Member bio (optional)')}<textarea name="bio" maxLength={500} defaultValue={directory.bio}/></label>
-   <label className="memberCheck"><input type="checkbox" name="discoverable" defaultChecked={directory.discoverable}/>{t('اظهر اسمي واسم المستخدم ونبذتي للأعضاء المسجلين','Show my name, username and bio to signed-in members')}</label>
-   <label className="memberCheck"><input type="checkbox" name="allow_messages" defaultChecked={directory.allow_messages}/>{t('السماح بالرسائل الخاصة من الأعضاء (مع تفعيل الظهور)','Allow private messages from members (requires discovery)')}</label>
-   <small>{t('البريد ورقم الهاتف ومشاريعك الخاصة مش بتظهر في البحث. تغيير اسم المستخدم بيغيّر الرابط.','Email, phone and private projects are not shared in search. Changing your username changes your profile link.')}</small>
-   <button className="memberPrimary" disabled={busy} type="submit">{t('حفظ','Save')}</button>
-  </form>}</>}
-  {!directory&&!busy&&<button onClick={load}>{t('إعادة المحاولة','Retry')}</button>}
-  <div role="status">{busy?t('لحظات…','Working…'):status}</div>
- </section>
+ async function saveName(e){
+  e.preventDefault();const value=String(new FormData(e.currentTarget).get('name')).trim();if(!value||busy)return;
+  setBusy(true);setStatus('');
+  try{const {error}=await sb.rpc('set_opendiy_display_name',{new_name:value});if(error)throw error;location.reload()}catch{setStatus(t('تعذّر حفظ الاسم. حاول مرة تانية.','Could not save name. Try again.'))}finally{setBusy(false)}
+ }
+ function saveUsername(e){
+  e.preventDefault();const username=key(new FormData(e.currentTarget).get('username'));
+  if(!valid(username)||reserved.has(username)){setStatus(t('اختار ٣–٣٠ حرف إنجليزي أو رقم أو _ واسم غير محجوز.','Use 3–30 English letters, numbers or _, and a non-reserved name.'));return}saveFields({username})
+ }
+ if(!directory)return <p role="status">{busy?t('جاري تحميل إعدادات الحساب…','Loading account settings…'):status}</p>;
+ if(!settings)return <section className="profileIdentity"><div className="handle" dir="ltr">@{directory.username}</div><div className="memberActions"><a className="memberOutline" href={memberLink(directory.username)}>{t('عرض ملفي','View my profile')}</a><a className="memberOutline" href={followingLink()}>{t('المتابَعون','Following')}</a></div>{!directory.discoverable&&<aside className="privacyNotice"><p>{t('ملفك مش ظاهر في نتائج البحث. فعّل الظهور عشان الأعضاء يقدروا يلاقوك بالاسم.','Your profile is hidden in search. Enable discovery to let members find you by name.')}</p><a className="memberPrimary" href={'/profile.html?settings=1&section=privacy&lang='+t('ar','en')}>{t('إعدادات الظهور','Discovery settings')}</a></aside>}</section>;
+ return <section className="settingsPage"><h1>{t('الإعدادات','Settings')}</h1><a href={'/profile.html?lang='+t('ar','en')}>{t('الرجوع للملف الشخصي','Back to profile')}</a>
+ <nav className="settingsTabs" aria-label={t('أقسام الإعدادات','Settings sections')}>{[['identity',t('الحساب','Account')],['password',t('كلمة السر','Password')],['privacy',t('الخصوصية','Privacy')]].map(([id,label])=><button key={id} type="button" className={section===id?'active':''} aria-pressed={section===id} disabled={busy} onClick={()=>{setSection(id);setStatus('')}}>{label}</button>)}</nav>
+ {section==='identity'&&<><section className="settingsCard"><h2>{t('تعديل الاسم','Edit name')}</h2><form className="memberForm" onSubmit={saveName}><label>{t('الاسم الكامل','Full name')}<input name="name" maxLength={80} required defaultValue={directory.display_name||name}/></label><small>{t('الاسم بيظهر على الملف وفي البحث لو فعّلت الظهور.','Your name appears on your profile and in search if discovery is enabled.')}</small><button className="memberPrimary" disabled={busy}>{t('حفظ الاسم','Save name')}</button></form></section>
+ <section className="settingsCard"><h2>{t('تعديل اسم المستخدم','Edit username')}</h2><form className="memberForm" onSubmit={saveUsername}><label>{t('اسم المستخدم','Username')}<input name="username" dir="ltr" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={30} required defaultValue={directory.username}/></label><small dir="ltr">{location.origin+memberLink(directory.username)}</small><button className="memberPrimary" disabled={busy}>{t('حفظ اسم المستخدم','Save username')}</button></form></section>
+ <section className="settingsCard"><h2>{t('تعديل النبذة','Edit bio')}</h2><form className="memberForm" onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const bio=String(f.get('bio')).trim();if(onSaveBio&&await onSaveBio(bio))setStatus(t('تم حفظ النبذة.','Bio saved.'));else setStatus(failure)}}><textarea name="bio" maxLength={2000} defaultValue={profileBio}/><button className="memberPrimary" disabled={busy}>{t('حفظ النبذة الخاصة','Save private bio')}</button></form></section></>}
+ {section==='password'&&<PasswordSettings sb={sb} user={user}/>}
+ {section==='privacy'&&<section className="settingsCard"><h2>{t('الخصوصية والظهور','Privacy & discovery')}</h2><form className="memberForm" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);saveFields({discoverable:f.has('discoverable'),allow_messages:f.has('allow_messages'),bio:String(f.get('bio')).trim()})}}><label className="memberCheck"><input type="checkbox" name="discoverable" defaultChecked={directory.discoverable}/>{t('اظهر اسمي واسم المستخدم ونبذتي العامة للأعضاء المسجلين في البحث','Let signed-in members find my name, username and public bio in search')}</label><label className="memberCheck"><input type="checkbox" name="allow_messages" defaultChecked={directory.allow_messages}/>{t('السماح بالرسائل الخاصة من الأعضاء (مع تفعيل الظهور)','Allow messages from members (requires discovery)')}</label><label>{t('النبذة العامة (اختياري)','Public bio (optional)')}<textarea name="bio" maxLength={500} defaultValue={directory.bio}/></label><small>{t('البريد ورقم الهاتف والمشاريع الخاصة مش بتظهر للأعضاء. تقدر تلغي الظهور في أي وقت.','Email, phone and private projects remain private. Disable discovery at any time.')}</small><button className="memberPrimary" disabled={busy}>{t('حفظ الخصوصية','Save privacy')}</button></form></section>}
+ <div role="status">{busy?t('جاري الحفظ…','Saving…'):status}</div></section>
 }
-function MemberCard({member,detail=false}){
+function MemberCard({member}){
  return <article className="memberCard"><span className="memberInitial" aria-hidden="true">{Array.from(member.display_name||member.username)[0]}</span><div>
- <h2>{member.display_name}</h2><div className="handle" dir="ltr">@{member.username}</div>{detail&&member.bio&&<p>{member.bio}</p>}{detail&&member.allow_messages&&<a className="memberPrimary" href={'chat.html?'+new URLSearchParams({u:member.username,lang:t('ar','en')})}>{t('مراسلة','Message')}</a>}
- {!detail&&<a className="memberOutline" href={memberLink(member.username)}>{t('عرض الملف','View profile')}</a>}
+ <h2>{member.display_name}</h2><div className="handle" dir="ltr">@{member.username}</div><a className="memberOutline" href={memberLink(member.username)}>{t('عرض الملف','View profile')}</a>
  </div></article>
 }
-export function Directory({sb,user}){
- const handle=key(new URLSearchParams(location.search).get('u')||'');
- const [query,setQuery]=useState(''),[results,setResults]=useState(null),[status,setStatus]=useState(''),[busy,setBusy]=useState(false),[copied,setCopied]=useState(false);
- async function search(value,exact=false){
-  setBusy(true);setStatus('');setResults(null);
-  try{const {data,error}=await sb.rpc(exact?'get_opendiy_member':'search_opendiy_members',exact?{handle:value}:{query:value});
-   if(error)throw error;setResults(data||[])
-  }catch{setStatus(failure)}finally{setBusy(false)}
+function Projects({projects,feed=false}){
+ return <div className="memberProjectGrid">{projects.map(p=><article key={(p.username||'')+':'+p.project_id} className="memberProject">
+ {p.image?.startsWith('data:image/jpeg;base64,')&&<img alt="" src={p.image} loading="lazy"/>}
+ {feed&&<a href={memberLink(p.username)}><b>{p.display_name}</b> <span dir="ltr">@{p.username}</span></a>}
+ <h3>{p.title}</h3><p dir="auto">{p.body}</p>
+ </article>)}</div>
+}
+function InlineMessage({sb,member}){
+ const [open,setOpen]=useState(false),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[status,setStatus]=useState('');
+ async function send(e){
+  e.preventDefault();if(busy||!draft.trim())return;setBusy(true);setStatus('');
+  try{
+   const thread=await sb.rpc('open_member_chat',{handle:member.username});if(thread.error)throw thread.error;
+   const result=await sb.rpc('send_member_message',{thread:thread.data,message:draft.trim()});if(result.error)throw result.error;
+   setDraft('');setStatus(t('تم إرسال رسالتك.','Message sent.'));
+  }catch(err){setStatus(err.message?.includes('RATE_LIMIT')?t('استنى دقيقة قبل الإرسال مرة تانية.','Wait a minute before sending again.'):chatFailure)}finally{setBusy(false)}
  }
- useEffect(()=>{if(user&&handle)search(handle,true)},[user,handle]);
+ return <><button className="memberPrimary" type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{t('مراسلة','Message')}</button>{open&&<section className="profileMessage"><form onSubmit={send}>
+ <label htmlFor="profileMessage">{t('رسالة خاصة إلى','Private message to')} {member.display_name}</label>
+ <textarea autoFocus id="profileMessage" dir="auto" maxLength={2000} required value={draft} onChange={e=>setDraft(e.target.value)} placeholder={t('اكتب رسالتك هنا…','Write your message here…')}/>
+ <div className="memberActions"><button className="memberPrimary" disabled={busy||!draft.trim()}>{busy?t('جاري الإرسال…','Sending…'):t('إرسال','Send')}</button><a className="memberOutline" href={'chat.html?'+new URLSearchParams({u:member.username,lang:t('ar','en')})}>{t('فتح المحادثة','Open conversation')}</a><button type="button" onClick={()=>setOpen(false)}>{t('إغلاق','Close')}</button></div><div role="status">{status}</div>
+ </form></section>}</>
+}
+function Profile({sb,member}){
+ const [state,setState]=useState(null),[projects,setProjects]=useState(null),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[copied,setCopied]=useState(false);
+ useEffect(()=>{let live=true;(async()=>{try{
+ const [f,p]=await Promise.all([sb.rpc('member_follow_state',{handle:member.username}),sb.rpc('member_public_projects',{handle:member.username})]);if(!live)return;
+ if(f.error||p.error)throw Error();setState(f.data?.[0]||null);setProjects(p.data||[]);
+ }catch{if(live)setStatus(failure)}})();return()=>{live=false}},[member.username]);
+ async function follow(){
+ if(!state||busy||state.is_own)return;setBusy(true);setStatus('');
+ try{const result=await sb.rpc('set_member_follow',{handle:member.username,follow_state:!state.following});if(result.error)throw result.error;
+ const next=await sb.rpc('member_follow_state',{handle:member.username});if(next.error)throw next.error;setState(next.data?.[0]||null)}catch{setStatus(failure)}finally{setBusy(false)}
+ }
+ return <><article className="memberProfile"><div className="memberProfileHeading"><span className="memberInitial">{Array.from(member.display_name||member.username)[0]}</span><div><h1>{member.display_name}</h1><div className="handle" dir="ltr">@{member.username}</div>{state&&<p>{state.followers} {t('متابع','followers')}</p>}</div></div>
+ {member.bio&&<p>{member.bio}</p>}
+ <div className="memberActions">
+ {state&&!state.is_own&&<button className={state.following?'memberOutline':'memberPrimary'} disabled={busy} aria-pressed={state.following} onClick={follow}>{state.following?t('إلغاء المتابعة','Unfollow'):t('متابعة','Follow')}</button>}
+ {state&&!state.is_own&&member.allow_messages&&<InlineMessage sb={sb} member={member}/>}
+ {state?.is_own&&<a className="memberPrimary" href={'profile.html?lang='+t('ar','en')}>{t('تعديل ملفي','Edit my profile')}</a>}
+ <button className="memberOutline" onClick={async()=>{try{await navigator.clipboard.writeText(new URL(memberLink(member.username),location.href).href);setCopied(true)}catch{setStatus(t('انسخ الرابط من شريط العنوان.','Copy the address from your browser.'))}}}>{copied?t('تم النسخ','Copied'):t('نسخ رابط الملف','Copy profile link')}</button>
+ </div><div role="status">{status}</div></article>
+ <section><h2>{t('المشاريع المنشورة','Published projects')}</h2>{projects===null?<p>{t('جاري التحميل…','Loading…')}</p>:projects.length?<Projects projects={projects}/>:<p>{t('لسه مفيش مشاريع منشورة.','No published projects yet.')}</p>}</section></>
+}
+function Following({sb}){
+ const [data,setData]=useState(null),[status,setStatus]=useState('');
+ useEffect(()=>{let live=true;Promise.all([sb.rpc('followed_members'),sb.rpc('followed_member_projects')]).then(([m,p])=>{if(!live)return;if(m.error||p.error)throw Error();setData({members:m.data||[],projects:p.data||[]})}).catch(()=>{if(live)setStatus(failure)});return()=>{live=false}},[]);
+ return <><h1>{t('المتابَعون','Following')}</h1><p>{t('آخر المشاريع المنشورة من الأعضاء اللي بتتابعهم.','Latest published projects from members you follow.')}</p><div role="status">{status}</div>{data?<><h2>{t('المشاريع','Projects')}</h2>{data.projects.length?<Projects projects={data.projects} feed/>:<p>{t('مفيش مشاريع منشورة من متابَعين لسه.','No published projects from your following yet.')}</p>}<h2>{t('الأعضاء اللي بتتابعهم','People you follow')}</h2><div className="memberGrid">{data.members.map(m=><MemberCard key={m.username} member={m}/>)}</div>{!data.members.length&&<a className="memberPrimary" href={memberLink()}>{t('ابحث عن أعضاء','Find people')}</a>}</>:!status&&<p>{t('جاري التحميل…','Loading…')}</p>}</>
+}
+export function Directory({sb,user}){
+ const params=new URLSearchParams(location.search),handle=key(params.get('u')||routeHandle()),following=params.get('following')==='1';
+ const [results,setResults]=useState(null),[status,setStatus]=useState('');
+ useEffect(()=>{if(!user||!handle)return;let live=true;
+ sb.rpc('get_opendiy_member',{handle}).then(({data,error})=>{if(!live)return;if(error)throw error;setResults(data||[]);if(data?.length){history.replaceState(null,'',memberLink(data[0].username));document.title=data[0].display_name+' (@'+data[0].username+') · OpenDIY'}}).catch(()=>{if(live)setStatus(failure)});return()=>{live=false}
+ },[user,handle]);
  return <View style={{gap:20}}>
- <header className="memberNav"><a href="./"><b>OPEN<span style={{color:'#d71934'}}>DIY</span></b></a><a href={'search.html?lang='+t('ar','en')}>{t('البحث','Search')}</a><a href={'chat.html?lang='+t('ar','en')}>{t('الرسائل','Messages')}</a><a href={'profile.html?lang='+t('ar','en')}>{t('ملفي الشخصي','My profile')}</a><a href={'members.html?'+new URLSearchParams({...handle&&{u:handle},lang:t('en','ar')})}>{t('EN','AR')}</a></header>
- <main><h1>{handle?t('ملف العضو','Member profile'):t('ابحث عن أعضاء OpenDIY','Find OpenDIY members')}</h1>
- {!user?<article><p>{t('سجّل دخولك في OpenDIY عشان تبحث عن الأعضاء وتشوف ملفاتهم.','Sign in to OpenDIY to find members and view their profiles.')}</p><a className="memberPrimary" href="./">{t('العودة للورشة وتسجيل الدخول','Go to workshop and sign in')}</a></article>:
- <>{!handle?<><form className="searchForm" onSubmit={e=>{e.preventDefault();const q=key(query);if(q.length<2){setStatus(t('اكتب حرفين على الأقل.','Enter at least two characters.'));return}search(q)}}><label htmlFor="memberQuery">{t('الاسم أو اسم المستخدم','Name or @username')}</label><div><input id="memberQuery" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('مثال: @maker','e.g. @maker')} maxLength={81}/><button className="memberPrimary" disabled={busy}>{t('بحث','Search')}</button></div></form><p>{t('تظهر هنا الحسابات اللي اختارت الظهور للأعضاء.','Only members who enable discovery appear here.')}</p></>:<a href={memberLink()}>{t('الرجوع للبحث','Back to member search')}</a>}
- <div role="status">{busy?t('جاري البحث…','Searching…'):status}</div>
- {results?.length===0&&<article>{handle?t('العضو غير متاح أو اختار إخفاء حسابه.','This member is unavailable or has hidden their profile.'):t('مفيش نتائج. جرّب اسم تاني.','No results. Try a different name.')}</article>}
- <div className="memberGrid">{results?.map(member=><MemberCard key={member.username} member={member} detail={!!handle}/>)}</div>
- {handle&&results?.length>0&&<><button className="memberOutline" onClick={async()=>{try{await navigator.clipboard.writeText(new URL(memberLink(handle),location.href).href);setCopied(true)}catch{setCopied(false);setStatus(t('انسخ الرابط من شريط العنوان.','Copy the link from your address bar.'))}}}>{t('نسخ رابط الملف','Copy profile link')}</button><span role="status">{copied?t('تم النسخ','Copied'):''}</span></>}
- </>}
- </main></View>
+ <header className="memberNav"><a href="./"><b>OPEN<span style={{color:'#d71934'}}>DIY</span></b></a><a href={'search.html?lang='+t('ar','en')}>{t('البحث','Search')}</a><a href={followingLink()}>{t('المتابَعون','Following')}</a><a href={'chat.html?lang='+t('ar','en')}>{t('الرسائل','Messages')}</a><a href={'profile.html?lang='+t('ar','en')}>{t('ملفي الشخصي','My profile')}</a><a href={handle?memberLink(handle)+(memberLink(handle).includes('?')?'&':'?')+'lang='+t('en','ar'):'/members.html?following=1&lang='+t('en','ar')}>{t('EN','AR')}</a></header>
+ <main>{!user?<article><h1>{t('مجتمع OpenDIY','OpenDIY community')}</h1><p>{t('سجّل دخولك عشان تشوف ملفات الأعضاء وتتابعهم.','Sign in to view and follow member profiles.')}</p><a className="memberPrimary" href="./">{t('العودة للورشة وتسجيل الدخول','Go to workshop and sign in')}</a></article>:following?<Following sb={sb}/>:<>
+ <a href={memberLink()}>{t('الرجوع للبحث','Back to member search')}</a>
+ <div role="status">{status||(!results?t('جاري التحميل…','Loading…'):'')}</div>{results?.length===0&&<article>{t('العضو غير متاح أو اختار إخفاء حسابه.','This member is unavailable or has hidden their profile.')}</article>}{results?.[0]&&<Profile sb={sb} member={results[0]}/>}</>}</main></View>
 }

@@ -3,7 +3,7 @@
 import React,{useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {View,Text,Pressable,Image} from 'react-native-web'
-import {MemberSettings,memberLink} from './MemberDirectory.jsx'
+import {MemberSettings,memberLink,followingLink} from './MemberDirectory.jsx'
 const ar=(new URLSearchParams(location.search).get('lang')||localStorage.diyLanguage||'ar').includes('ar')
 const t=(a,b)=>ar?a:b
 document.documentElement.lang=t('ar','en')
@@ -80,30 +80,33 @@ function Studio({user,initial,name,avatar}){
  catch{msg(t('اختار صورة JPG أو PNG أو WebP لحد 10 ميجا','Choose JPG, PNG or WebP up to 10 MB'))}finally{setBusy(false)}
  }
  const locked=busy||!!edit
+ const settings=new URLSearchParams(location.search).get('settings')==='1'
+ const nav=<header className="studioNav">{home}<a href={'/search.html?lang='+t('ar','en')}>{t('البحث','Search')}</a><a href={'/chat.html?lang='+t('ar','en')}>{t('الرسائل','Messages')}</a><a href={followingLink()}>{t('المتابَعون','Following')}</a><a href={'?'+new URLSearchParams({...settings&&{settings:'1'},lang:t('en','ar')})}>{t('EN','AR')}</a><details className="studioMenu"><summary aria-label={t('القائمة','Menu')}><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav><a href={'/profile.html?settings=1&lang='+t('ar','en')}>{t('الإعدادات','Settings')}</a><a href={'/profile.html?lang='+t('ar','en')}>{t('ملفي الشخصي','My profile')}</a><a href="/courses.html">{t('الكورسات','Courses')}</a><a href="/help.html">{t('المساعدة','Help')}</a><button onClick={async()=>{if((await sb.auth.signOut()).error)msg(fail)}}>{t('تسجيل الخروج','Sign out')}</button></nav></details></header>
+ if(settings)return <View style={{gap:18}}>{nav}<MemberSettings sb={sb} user={user} name={p.name} settings profileBio={p.bio||''} onSaveBio={value=>save({...p,bio:value})}/><div role="status">{busy?t('جاري الحفظ…','Saving…'):error}</div></View>
  return <View style={{gap:18}}>
- <View style={row}>{home}<a href={"chat.html?lang="+t("ar","en")}>{t("الرسائل","Messages")}</a><a href={"search.html?lang="+t("ar","en")}>{t("البحث","Search")}</a><a href="courses.html">{t("الكورسات","Courses")}</a><a href="help.html">{t("المساعدة","Help")}</a><a href={'?lang='+t('en','ar')}>{t('EN','AR')}</a><button onClick={async()=>{if((await sb.auth.signOut()).error)msg(fail)}}>{t('خروج','Sign out')}</button></View>
+ {nav}
  <div className="cover"><Photo src={p.cover}/><input hidden id="cover" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>pick(e,true)}/><button disabled={locked} onClick={()=>document.getElementById('cover').click()}>{t('تغيير الغلاف','Change cover')}</button></div>
  <Avatar user={user} name={p.name} locked={locked} initial={Object.hasOwn(p,"avatar")?p.avatar:avatar} persist={value=>save({...p,avatar:value})}/>
- <View style={row}><Text accessibilityRole="header" style={{fontSize:32,fontWeight:'bold',color:'inherit',flexShrink:1,overflowWrap:'anywhere'}}>{p.name}</Text><button disabled={locked} onClick={()=>setEdit({profile:true})}>{t('تعديل الملف','Edit profile')}</button></View>
+ <View style={row}><Text accessibilityRole="header" style={{fontSize:32,fontWeight:'bold',color:'inherit',flexShrink:1,overflowWrap:'anywhere'}}>{p.name}</Text></View>
  <MemberSettings sb={sb} user={user} name={p.name}/>
  {p.bio&&<p style={{overflowWrap:'anywhere'}}>{p.bio}</p>}
  <View style={row}><h2>{t('مشاريعي','My projects')} · {p.projects.length}</h2>
  <Pressable accessibilityRole="button" disabled={locked} style={{backgroundColor:'#cc102d',borderRadius:9,padding:15,opacity:locked?.55:1}} onPress={()=>setEdit({id:crypto.randomUUID()})}><Text style={{color:'white',fontWeight:'bold'}}>＋ {t('مشروع جديد','New project')}</Text></Pressable></View>
- <small>{t('المشاريع دي ظاهرة ليك بس','Only you can see these projects.')}</small>
+ <small>{t('مشاريعك خاصة إلا لو اخترت نشرها. المشاريع المنشورة بتظهر للأعضاء لو ملفك ظاهر في البحث.','Projects are private unless you publish them. Published projects are visible to members when your profile is discoverable.')}</small>
  <div role="status">{busy?t('لحظات…','Working…'):error}</div>
  {edit&&<form onSubmit={e=>{
  e.preventDefault();const f=new FormData(e.target),title=f.get('title').trim(),body=f.get('body').trim()
  if(!title)return msg(t('اكتب اسم','Enter a name'))
  if(edit.profile)return save({...p,name:title,bio:body,cover:f.has('remove')?'':p.cover})
- const item={...edit,title,body}
+ const published=f.has('published'); const item={...edit,title,body,published,publishedAt:published?(edit.published&&edit.publishedAt?edit.publishedAt:new Date().toISOString()):null}
  save({...p,projects:p.projects.some(x=>x.id===item.id)?p.projects.map(x=>x.id===item.id?item:x):[item,...p.projects]})
  }}>
  <label>{edit.profile?t('اسم العرض','Display name'):t('اسم المشروع','Project title')}<input autoFocus required name="title" maxLength={80} defaultValue={edit.profile?p.name:edit.title}/></label>
  <label>{edit.profile?t('نبذة عنك','Bio'):t('وصف المشروع','Description')}<textarea name="body" maxLength={2000} defaultValue={edit.profile?p.bio:edit.body}/></label>
  {edit.profile?p.cover&&<label><input type="checkbox" style={{width:'auto'}} name="remove"/>{t('حذف الغلاف','Remove cover')}</label>:<><Photo src={edit.image}/><label>{t('صورة المشروع','Project image')}<input type="file" disabled={busy} accept="image/jpeg,image/png,image/webp" onChange={e=>pick(e,false)}/></label></>}
- <View style={row}><button disabled={busy}><b>{t('حفظ','Save')}</b></button><button disabled={busy} type="button" onClick={()=>{setEdit(null);msg('')}}>{t('إلغاء','Cancel')}</button></View></form>}
+ {edit.profile?<small>{t('لو ملفك ظاهر، تغيير اسمك هيحدّث اسمك في البحث.','If your profile is discoverable, changing your name updates it in search.')}</small>:<label className="publishCheck"><input type="checkbox" name="published" defaultChecked={!!edit.published}/>{t('نشر المشروع في ملفي وفي تحديثات المتابعين','Publish project on my profile and in followers’ updates')}</label>}<View style={row}><button disabled={busy}><b>{t('حفظ','Save')}</b></button><button disabled={busy} type="button" onClick={()=>{setEdit(null);msg('')}}>{t('إلغاء','Cancel')}</button></View></form>}
  <div style={{display:'grid',gap:16,gridTemplateColumns:'repeat(auto-fit,minmax(min(300px,100%),1fr))'}}>
- {p.projects.map(x=><article key={x.id}><Photo src={x.image}/><h3>{x.title}</h3><p>{x.body}</p><View style={row}><button disabled={locked} onClick={()=>{setEdit(x);window.scrollTo(0,300)}}>{t('تعديل','Edit')}</button><button disabled={locked} onClick={()=>confirm(t('حذف المشروع؟','Delete project?'))&&save({...p,projects:p.projects.filter(y=>y.id!==x.id)})}>{t('حذف','Delete')}</button></View></article>)}
+ {p.projects.map(x=><article key={x.id}><Photo src={x.image}/><h3>{x.title}</h3><small>{x.published?t("منشور","Published"):t("خاص","Private")}</small><p>{x.body}</p><View style={row}><button disabled={locked} onClick={()=>save({...p,projects:p.projects.map(y=>y.id===x.id?{...y,published:!y.published,publishedAt:y.published?null:new Date().toISOString()}:y)})}>{x.published?t('إلغاء النشر','Unpublish'):t('نشر','Publish')}</button><button disabled={locked} onClick={()=>{setEdit(x);window.scrollTo(0,300)}}>{t('تعديل','Edit')}</button><button disabled={locked} onClick={()=>confirm(t('حذف المشروع؟','Delete project?'))&&save({...p,projects:p.projects.filter(y=>y.id!==x.id)})}>{t('حذف','Delete')}</button></View></article>)}
  {!p.projects.length&&!edit&&<article>{t('ابدأ بأول مشروع ليك. ضيف اسمه وصورته واحكي عملته إزاي.','Add your first build with a photo and the story behind it.')}</article>}</div></View>
 }
 async function boot(){
@@ -126,7 +129,7 @@ async function boot(){
  <button>{t('حفظ','Save')}</button> <output role="status"/></form>
  <p>{t('الغلاف والمشاريع الشخصية غير متاحين حاليًا.','Covers and personal projects are currently unavailable.')}</p></>)
  }
- const profile=await sb.from('profiles').select('display_name,avatar_url').eq('id',user.id).maybeSingle()
- root.render(<Studio avatar={profile.data?.avatar_url} initial={r.data} user={user} name={profile.data?.display_name||user.user_metadata?.full_name||'Maker'}/>)
+ const [profile,directory]=await Promise.all([sb.from('profiles').select('display_name,avatar_url').eq('id',user.id).maybeSingle(),sb.from('member_directory').select('display_name').eq('owner',user.id).maybeSingle()])
+ root.render(<Studio avatar={profile.data?.avatar_url} initial={r.data} user={user} name={directory.data?.display_name||profile.data?.display_name||user.user_metadata?.full_name||'Maker'}/>)
 }
 boot().catch(()=>root.render(<>{home}<p>{fail}</p></>))

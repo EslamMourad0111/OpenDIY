@@ -1,7 +1,7 @@
 import React,{useEffect,useState,useMemo,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {View} from 'react-native-web';
-import {t,memberLink} from './MemberDirectory.jsx';
+import {t,memberLink,followingLink} from './MemberDirectory.jsx';
 import {searchLocal,normalize} from './searchLogic.js';
 const language=t('ar','en');
 document.documentElement.lang=language;
@@ -30,7 +30,7 @@ function App(){
  const [q,setQ]=useState(initial.get('q')?.slice(0,81)||''),[tab,setTab]=useState(tabs.some(([v])=>v===initial.get('type'))?initial.get('type'):'all');
  const [auth,setAuth]=useState({state:'loading',sb:null,user:null,own:''}),[member,setMember]=useState({state:'idle',query:'',rows:[]});
  const input=useRef(null);
- const query=q.trim(), searchable=query.replace(/^@/,'').length>=2;
+ const query=q.trim(), searchable=query.replace(/^@/,'').length>=1;
  const local=useMemo(()=>searchable?searchLocal(query):{products:[],projects:[],courses:[]},[query,searchable]);
  useEffect(()=>{let live=true;let subscription;
  (async()=>{try{const cfg=window.OPENDIY_SUPABASE,sb=window.supabase.createClient(cfg.url,cfg.anonKey);const {data:{user},error}=await sb.auth.getUser();
@@ -60,15 +60,15 @@ function App(){
  const memberLoading=keys.includes('members')&&searchable&&auth.state==='ready'&&(member.query!==query||member.state==='loading');
  const memberWarning=keys.includes('members')&&searchable&&(auth.state!=='ready'||member.state==='error');
  return <View style={{gap:20}}>
- <header className="memberNav searchHeader"><a href="./"><b>OPEN<span style={{color:'#d71934'}}>DIY</span></b></a><a href="./#market">{t('السوق','Marketplace')}</a><a href={url('chat.html')}>{t('الرسائل','Messages')}</a><a href={url('profile.html')}>{t('ملفي الشخصي','My profile')}</a><a href={'search.html?'+new URLSearchParams({q,type:tab,lang:t('en','ar')})}>{t('EN','AR')}</a></header>
+ <header className="memberNav searchHeader"><a href="./"><b>OPEN<span style={{color:'#d71934'}}>DIY</span></b></a><a href="./#market">{t('السوق','Marketplace')}</a><a href={followingLink()}>{t('المتابَعون','Following')}</a><a href={url('chat.html')}>{t('الرسائل','Messages')}</a><a href={url('profile.html')}>{t('ملفي الشخصي','My profile')}</a><a href={'search.html?'+new URLSearchParams({q,type:tab,lang:t('en','ar')})}>{t('EN','AR')}</a></header>
  <main className="globalMain">
  <h1>{t('ابحث في OpenDIY','Search OpenDIY')}</h1>
  <form className="globalSearchForm" onSubmit={e=>{e.preventDefault();input.current?.focus()}}>
  <label htmlFor="globalSearch">{t('ابحث باسم عضو أو @username أو منتج أو مشروع','Search for a person, @username, product or project')}</label>
- <div className="globalInput"><SearchIcon/><input ref={input} id="globalSearch" name="q" type="search" maxLength={81} value={q} onChange={e=>setQ(e.target.value)} placeholder={t('مثال: روبوت، CNC، @username','e.g. robot, CNC, @username')} autoComplete="off" dir="auto"/><button className="memberPrimary">{t('بحث','Search')}</button></div>
+ <div className="globalInput"><SearchIcon/><input ref={input} id="globalSearch" name="q" type="search" maxLength={81} value={q} onChange={e=>setQ(e.target.value)} placeholder={t('مثال: محمد أحمد، روبوت، @username','e.g. Mohamed Ahmed, robot, @username')} autoComplete="off" dir="auto"/><button className="memberPrimary">{t('بحث','Search')}</button></div>
  </form>
  <nav className="searchTabs" aria-label={t('نوع النتيجة','Result type')}>{tabs.map(([v,label])=><button key={v} aria-pressed={tab===v} onClick={()=>setTab(v)}>{label}{v!=='all'&&searchable&&v!=='members'&&<small>{results[v].length}</small>}{v==='members'&&member.state==='done'&&member.query===query&&searchable&&<small>{results.members.length}</small>}</button>)}</nav>
- {!searchable?<section className="globalEmpty"><SearchIcon/><h2>{query?t('اكتب حرفين على الأقل','Enter at least two characters'):t('هتدور على إيه؟','What are you looking for?')}</h2><p>{t('جرّب اسم منتج أو اسم عضو أو اختار اقتراح من دول.','Try a product name or member name, or choose a suggestion.')}</p><div className="searchSuggestions">{['RC','CNC',t('روبوت','robot'),t('تصميم المنتجات','product design')].map(v=><button className="memberOutline" key={v} onClick={()=>{setQ(v);setTab('all')}}>{v}</button>)}</div></section>:<>
+ {!searchable?<section className="globalEmpty"><SearchIcon/><h2>{query?t('اكتب اسم أو كلمة بحث','Enter a name or search term'):t('هتدور على إيه؟','What are you looking for?')}</h2><p>{t('جرّب اسم منتج أو اسم عضو أو اختار اقتراح من دول.','Try a product name or member name, or choose a suggestion.')}</p><div className="searchSuggestions">{['RC','CNC',t('روبوت','robot'),t('تصميم المنتجات','product design')].map(v=><button className="memberOutline" key={v} onClick={()=>{setQ(v);setTab('all')}}>{v}</button>)}</div></section>:<>
  <div className="searchStatus" role="status">{memberLoading||auth.state==='loading'?t('جاري البحث…','Searching…'):t('النتائج الظاهرة: ','Results shown: ')+count}</div>
  {keys.map(k=>{
  const rows=results[k];

@@ -423,6 +423,13 @@
   /* ---------- header ---------- */
 
   function updateHeader() {
+    var nav = document.getElementById("nav");
+    var settings = document.getElementById("accountSettings65");
+    if(currentUser && nav && !settings) {
+      settings=document.createElement("button");settings.type="button";settings.id="accountSettings65";
+      settings.addEventListener("click",function(){location.assign("/profile.html?settings=1&lang="+lang());});nav.append(settings);
+    }
+    if(settings){settings.hidden=!currentUser;settings.textContent=lang()==="ar"?"الإعدادات":"Settings";}
     var label = document.getElementById("acctName65");
     if (!label) return;
     if (currentUser) {
@@ -569,6 +576,7 @@
         field("od-name", t("name"), "text", t("namePh"), "name") +
         field("od-email", t("email"), "email", t("emailPh"), "email") +
         field("od-password", t("password"), "password", t("passwordPh"), "new-password") +
+        '<label style="display:flex;gap:9px;align-items:flex-start;margin:10px 0 16px;font-size:13px;line-height:1.5"><input id="od-discovery" type="checkbox" checked style="width:auto;margin:3px 0;accent-color:#c8102e"><span>' + esc(lang()==="ar" ? "اسمح للأعضاء المسجلين بالعثور على اسمي وملفي الشخصي. يمكنك إلغاء ذلك من إعدادات حسابك." : "Let signed-in members find my name and profile. You can change this in your account settings.") + '</span></label>' +
         '<button type="submit" class="od-auth-primary">' + esc(t("signup")) + "</button></form>" +
         '<div class="od-auth-links"><button type="button" data-od="goto-signin">' +
         esc(t("haveAccount")) + "</button></div>";
@@ -633,7 +641,7 @@
           return el ? el.value.trim() : "";
         };
         if (kind === "signin") signIn(val("od-email"), val("od-password"));
-        else if (kind === "signup") signUp(val("od-name"), val("od-email"), val("od-password"));
+        else if (kind === "signup") signUp(val("od-name"), val("od-email"), val("od-password"), !!form.querySelector("#od-discovery")?.checked);
         else if (kind === "forgot") forgotPassword(val("od-email"));
         else if (kind === "recovery") updatePassword(val("od-password"));
         else if (kind === "profile") saveName(val("od-name"));
@@ -658,14 +666,14 @@
     });
   }
 
-  function signUp(name, email, password) {
+  function signUp(name, email, password, discoverable) {
     if (!sb) return;
     setBusy(true);
     sb.auth.signUp({
       email: email,
       password: password,
       options: {
-        data: { full_name: name, display_name: name },
+        data: { full_name: name, display_name: name, opendiy_discovery_consent: discoverable === true },
         emailRedirectTo: redirectUrl()
       }
     }).then(function (res) {
@@ -793,6 +801,7 @@
     if (!user) {
       handledUserId = null;
       currentProfile = null;
+      updateHeader();
       return;
     }
     updateHeader();
