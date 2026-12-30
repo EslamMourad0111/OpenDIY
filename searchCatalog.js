@@ -1,4 +1,4 @@
-// Generated from the five active OpenDIY catalogue records. Keep slugs and IDs aligned with the workshop.
+// Active OpenDIY catalogue; IDs match the workshop.
 export const catalog=[
   {
     "id": 0,
@@ -46,19 +46,19 @@ export const catalog=[
     "keywords": "sun table sand table kinetic art table طاولة الرمل ترابيزة رمل ترابيزة طاولة رملية الكرة الفولاذية طبقة الرمل التحكّم بالحركة Steel ball Sand bed Motion control"
   },
   {
-    "id": 3,
-    "slug": "desktop-cnc",
+    "id": 7,
+    "slug": "fpv-drone",
     "ar": {
-      "name": "ماكينة تفريز مكتبية CNC",
-      "category": "التصنيع",
-      "summary": "تتبّع انتقال الحركة من لولب التغذية إلى أداة القطع وقطعة الشغل."
+      "name": "طائرة سباق مسيّرة FPV",
+      "category": "الطيران",
+      "summary": "استكشف المحرّكات الأربعة والهيكل المصنوع من ألياف الكربون والكاميرا الأمامية."
     },
     "en": {
-      "name": "Desktop CNC",
-      "category": "Fabrication",
-      "summary": "Trace the path from the drive screw to the cutter and workpiece."
+      "name": "FPV Drone",
+      "category": "Flight",
+      "summary": "Explore the four motors, carbon frame and front camera of a racing quad."
     },
-    "keywords": "cnc milling mill router cutting cnc machine ماكينة سي ان سي سي إن سي تفريز حفر تقطيع المغزل لولب التغذية طاولة التشغيل Spindle Lead screw Work bed"
+    "keywords": "fpv drone quadcopter flight aircraft propeller motor racing drone درون طائرة مسيرة طيارة كواد كابتر طيران مراوح مروحة محركات كاميرا"
   },
   {
     "id": 4,

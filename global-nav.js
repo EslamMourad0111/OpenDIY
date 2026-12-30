@@ -19,8 +19,8 @@
  const start=()=>{
    update();new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
    // A product result opens the exact existing Marketplace item dialog; no duplicate catalog prices.
-   const id=['rc-buggy','robot-arm','kinetic-sand-table','desktop-cnc','gear-clock'].indexOf(params.get('listing'));
-   if(id>=0){const item=document.querySelector('#market [data-item="'+id+'"]');if(item)requestAnimationFrame(()=>item.click())}
+   const id=({'rc-buggy':0,'robot-arm':1,'kinetic-sand-table':2,'fpv-drone':7,'gear-clock':4})[params.get('listing')];
+   if(Number.isInteger(id)){const item=document.querySelector('#market [data-item="'+id+'"]');if(item)requestAnimationFrame(()=>item.click())}
  };
  if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
 })();

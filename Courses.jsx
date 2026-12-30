@@ -66,7 +66,7 @@ function App(){
  <aside><Visual c={{...c,code:c.code||'DIY',label:c.label||'WORKSHOP'}}/>
  <div className="summary"><h3>{t('هتحتاج إيه؟','What you need')}</h3><p>{c.tools[lang]}</p>
  {c.result&&<><h3>{t('مشروعك النهائي','Your deliverable')}</h3><p>{c.result[lang]}</p></>}
- <a className="modelLink" href={host+'?model='+c.model+'&split=48&lang='+lang} target="_blank" rel="noopener">{lab} ↗</a></div></aside>
+ {c.model!=='desktop-cnc'&&<a className="modelLink" href={host+'?model='+c.model+'&split=48&lang='+lang} target="_blank" rel="noopener">{lab} ↗</a>}</div></aside>
  <article><div className="eyebrow">{c.lessons?heading:t('ورشة عملية','DIY workshop')}</div>
  <h1>{c.title[lang]}</h1>
  {c.steps?<ol className="steps">{c.steps.map((s,n)=><li key={n}><b>0{n+1}</b><span>{s[lang]}</span></li>)}</ol>:<>
