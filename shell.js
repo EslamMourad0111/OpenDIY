@@ -19,7 +19,7 @@
     panel.innerHTML='<div class="drawerTop"><b id="drawerHeading">'+t('القائمة','Menu')+'</b><button autofocus aria-label="'+t('إغلاق','Close')+'" data-dismiss>×</button></div>'+
     (member?link('/profile.html?lang='+lang,'ملفي الشخصي','My profile','drawerCTA'):link('/?signin=1&lang='+lang,'تسجيل الدخول','Sign in','drawerCTA')+link('/?signup=1&lang='+lang,'إنشاء حساب','Create account'))+
     link('/','الرئيسية','Home')+link('/community.html','عن مجتمع OpenDIY','About OpenDIY')+
-    link('/#projects','المشاريع واصنع بنفسك','Projects & DIY')+link('/courses.html','الكورسات والمحتوى','Courses & content')+
+    link('/#workshop','3D Workshop','3D Workshop')+link('/courses.html','الكورسات والمحتوى','Courses & content')+
     link('/#market','السوق','Marketplace')+link('/search.html?lang='+lang,'البحث','Search')+
     link('/?waitlist=1','انضم لقائمة الانتظار','Join the waitlist')+link('/help.html','مركز المساعدة','Help center')+
     '<div class="modes"><strong>'+t('المظهر','Appearance')+'</strong><div><button data-mode="light">'+t('فاتح','Light')+'</button><button data-mode="dark">'+t('داكن','Dark')+'</button></div></div>'+

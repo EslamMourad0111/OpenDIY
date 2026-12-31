@@ -6,7 +6,7 @@ document.documentElement.lang=t('ar','en');document.documentElement.dir=t('rtl',
 document.body.classList.toggle('light',(localStorage.diyTheme||'').includes('light'));
 const root=createRoot(document.querySelector('#root'));
 const url=new URLSearchParams(location.search);
-const fail=t('تعذّر تنفيذ الطلب. تأكد إنك مفعّل الظهور والرسائل في ملفك، وحاول تاني.','Could not complete the request. Make sure discovery and messages are enabled in your profile and try again.');
+const fail=t('تعذّر تنفيذ الطلب. راجع إعدادات الرسائل.','Unable to complete your request. Check your messaging settings.');
 const profile='profile.html?lang='+t('ar','en');
 function Chat({sb,user}){
  const [threads,setThreads]=useState([]),[selected,setSelected]=useState(''),[messages,setMessages]=useState([]),[body,setBody]=useState(''),[status,setStatus]=useState(''),[sending,setSending]=useState(false),[loading,setLoading]=useState(false),[history,setHistory]=useState([]),[older,setOlder]=useState(false);

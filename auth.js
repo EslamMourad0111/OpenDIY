@@ -45,14 +45,14 @@
       signinTitle: "تسجيل الدخول",
       signinSub: "سجّل دخولك عشان مشاريعك المحفوظة والمفضلة والسلة يفضلوا معاك على أي جهاز.",
       signupTitle: "إنشاء حساب",
-      signupSub: "حساب واحد لـ OpenDIY: احفظ مشاريعك، تابع تقدمك، وكمل طلباتك من أي مكان.",
+      signupSub: "احفظ مشاريعك وتابع صنّاع المجتمع.",
       forgotTitle: "نسيت كلمة المرور؟",
       forgotSub: "اكتب إيميلك وهنبعتلك رابط تعيين كلمة مرور جديدة.",
       recoveryTitle: "تعيين كلمة مرور جديدة",
       recoverySub: "اكتب كلمة المرور الجديدة لحسابك.",
       profileTitle: "الملف الشخصي",
       google: "المتابعة بحساب Google",
-      or: "أو بالإيميل",
+      or: "أو",
       name: "الاسم",
       namePh: "اسمك",
       email: "البريد الإلكتروني",
@@ -91,14 +91,14 @@
       signinTitle: "Sign in",
       signinSub: "Sign in so your saved projects, favorites and cart follow you on any device.",
       signupTitle: "Create account",
-      signupSub: "One OpenDIY account: save projects, track your progress and check out from anywhere.",
+      signupSub: "Save projects and follow other makers.",
       forgotTitle: "Forgot your password?",
       forgotSub: "Enter your email and we'll send you a link to set a new password.",
       recoveryTitle: "Set a new password",
       recoverySub: "Enter a new password for your account.",
       profileTitle: "My profile",
       google: "Continue with Google",
-      or: "or with email",
+      or: "or",
       name: "Display name",
       namePh: "Your name",
       email: "Email",
@@ -424,6 +424,7 @@
   /* ---------- header ---------- */
 
   function updateHeader() {
+    document.documentElement.classList.toggle('od-member',!!currentUser);
     var label = document.getElementById("acctName65");
     if (!label) return;
     if (currentUser) {
@@ -503,11 +504,30 @@
     return msg || t("genericError");
   }
 
+function cutoff(now = new Date()) {
+  const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Cairo'}).format(now);
+  const year = Number(today.slice(0,4)) - 13;
+  const day = today.slice(5);
+  return year + '-' + (day==='02-29' ? '02-28' : day);
+}
+function yearsAtEntry(value,now=new Date()){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)||value<'1900-01-01'||value>cutoff(now)) return null;
+  const date=new Date(value+'T00:00:00Z');
+  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==value)return null;
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Cairo'}).format(now);
+  return Number(today.slice(0,4))-Number(value.slice(0,4))-Number(today.slice(5)<value.slice(5));
+}
+
+  function birthday(isAr) {
+    return '<div class="od-auth-field"><label for="od-dob">'+(isAr?'تاريخ الميلاد · ١٣ سنة فأكثر':'Date of birth · 13+')+'</label>'+
+    '<input id="od-dob" dir="ltr" type="date" autocomplete="bday" min="1900-01-01" max="'+cutoff()+'" required>'+
+    '<small>'+(isAr?'بنحفظ عمرك وقت التسجيل بس، ومش بيظهر للأعضاء.':'We save only your age at registration. Other members can’t see it.')+'</small></div>';
+  }
   function field(id, label, type, placeholder, autocomplete, value) {
     return '<div class="od-auth-field"><label for="' + id + '">' + esc(label) + "</label>" +
       '<input id="' + id + '" type="' + type + '" placeholder="' + esc(placeholder) + '"' +
       (autocomplete ? ' autocomplete="' + autocomplete + '"' : "") +
-      (value ? ' value="' + esc(value) + '"' : "") + " required></div>";
+      (value ? ' value="' + esc(value) + '"' : "") + " required>" + (type==="password"?'<button type="button" data-od="eye" aria-pressed="false" aria-label="'+(lang()==='ar'?'إظهار كلمة السر':'Show password')+'"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eyeOff" d="M3 3L21 21"/></svg></button>':'')+"</div>";
   }
 
   function render(view) {
@@ -519,7 +539,7 @@
 
     var head =
       '<button type="button" class="od-auth-close" data-od="close" aria-label="' + esc(t("close")) + '">×</button>' +
-      '<div class="od-auth-logo">Open<b>DIY</b></div>' +
+      '<div class="od-auth-logo" dir="ltr">Open<b>DIY</b></div>' +
       '<div class="od-auth-msg" role="alert"></div>';
 
     var html = head;
@@ -560,6 +580,8 @@
         '<button type="submit" class="od-auth-primary">' + esc(t("sendReset")) + "</button></form>" +
         '<div class="od-auth-links"><button type="button" data-od="goto-signin">' +
         esc(t("backSignin")) + "</button></div>";
+    } else if (view === "age" && currentUser) {
+      html+='<div class="od-auth-title">'+(isAr?'كمّل بيانات حسابك':'Complete your account')+'</div><form data-od-form="age">'+birthday(isAr)+'<button class="od-auth-primary" type="submit">'+(isAr?'حفظ':'Save')+'</button></form>';
     } else if (view === "signup") {
       html += '<div class="od-auth-title">' + esc(t("signupTitle")) + "</div>" +
         '<p class="od-auth-sub">' + esc(t("signupSub")) + "</p>" +
@@ -570,7 +592,7 @@
         field("od-name", t("name"), "text", t("namePh"), "name") +
         field("od-email", t("email"), "email", t("emailPh"), "email") +
         field("od-password", t("password"), "password", t("passwordPh"), "new-password") +
-        '<label style="display:flex;gap:9px;align-items:flex-start;margin:10px 0 16px;font-size:13px;line-height:1.5"><input id="od-discovery" type="checkbox" checked style="width:auto;margin:3px 0;accent-color:#c8102e"><span>' + esc(lang()==="ar" ? "اسمح للأعضاء المسجلين بالعثور على اسمي وملفي الشخصي. يمكنك إلغاء ذلك من إعدادات حسابك." : "Let signed-in members find my name and profile. You can change this in your account settings.") + '</span></label>' +
+        birthday(isAr) +
         '<button type="submit" class="od-auth-primary">' + esc(t("signup")) + "</button></form>" +
         '<div class="od-auth-links"><button type="button" data-od="goto-signin">' +
         esc(t("haveAccount")) + "</button></div>";
@@ -590,6 +612,18 @@
     }
 
     card.innerHTML = html;
+    if (sb && (view==='signin'||view==='signup')){
+      var form=card.querySelector('form'), google=card.querySelector('.od-auth-google'), divider=card.querySelector('.od-auth-or');
+      var notice=document.createElement('p');notice.className='od-directory-note';
+      notice.textContent=isAr?'في الحسابات الجديدة، أعضاء OpenDIY يقدروا يبحثوا باسمك واسم المستخدم.':'On new accounts, signed-in OpenDIY members can find you by name and username.';
+      if(view==='signup')form.querySelector('button[type=submit]').before(notice);
+      form.after(divider,google);
+      if(view==='signin'){
+        form.querySelector('button[type=submit]').before(card.querySelector('[data-od=goto-forgot]'));
+        google.before(notice);
+      }
+    }
+    card.scrollTop=0;
     bindCard();
     var first = card.querySelector("input");
     if (first) first.focus();
@@ -618,7 +652,11 @@
     card.querySelectorAll("[data-od]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var action = btn.getAttribute("data-od");
-        if (action === "close") closeModal();
+        if (action === "eye") {
+          var pass=card.querySelector('#od-password');
+          pass.type=pass.type==="password"?"text":"password";
+          btn.setAttribute("aria-pressed",String(pass.type==="text"));
+        } else if (action === "close") closeModal();
         else if (action === "goto-signin") render("signin");
         else if (action === "goto-signup") render("signup");
         else if (action === "goto-forgot") render("forgot");
@@ -635,7 +673,17 @@
           return el ? el.value.trim() : "";
         };
         if (kind === "signin") signIn(val("od-email"), val("od-password"));
-        else if (kind === "signup") signUp(val("od-name"), val("od-email"), val("od-password"), !!form.querySelector("#od-discovery")?.checked);
+        else if(kind==="signup"||kind==="age"){
+          var date=val("od-dob"),years=yearsAtEntry(date);
+          if(years===null)return showMsg("error",lang()==="ar"?"راجع تاريخ الميلاد. الحد الأدنى ١٣ سنة.":"Check your birth date. Minimum age is 13.");
+          if(kind==="signup"){
+            if(!val("od-name"))return form.querySelector('#od-name').focus();
+            signUp(val("od-name"),val("od-email"),val("od-password"),years);
+          }else{
+            setBusy(true);
+            sb.rpc("record_member_age",{birthdate:date}).then(function(r){if(r.error)throw r.error;closeModal();card.innerHTML=""}).catch(function(){showMsg("error",lang()==="ar"?"تعذر الحفظ، حاول مرة تانية.":"Could not save. Try again.")}).finally(function(){setBusy(false)});
+          }
+        }
         else if (kind === "forgot") forgotPassword(val("od-email"));
         else if (kind === "recovery") updatePassword(val("od-password"));
         else if (kind === "profile") saveName(val("od-name"));
@@ -660,14 +708,14 @@
     });
   }
 
-  function signUp(name, email, password, discoverable) {
+  function signUp(name, email, password, years) {
     if (!sb) return;
     setBusy(true);
     sb.auth.signUp({
       email: email,
       password: password,
       options: {
-        data: { full_name: name, display_name: name, opendiy_discovery_consent: discoverable === true },
+        data: { full_name: name, display_name: name, opendiy_age: years },
         emailRedirectTo: redirectUrl()
       }
     }).then(function (res) {
@@ -801,6 +849,14 @@
     updateHeader();
     if (handledUserId === user.id) return; // token refresh etc.
     handledUserId = user.id;
+    if(!recoveryMode&&event!=='PASSWORD_RECOVERY'&&user.app_metadata?.provider==='google'){
+      setTimeout(async function(){
+        try{
+          const {data}=await sb.from('member_directory').select('age_at_entry').eq('owner',user.id).maybeSingle();
+          if(currentUser?.id===user.id&&data&&data.age_at_entry===null&&!recoveryMode)openModal('age');
+        }catch{}
+      },0);
+    }
 
     loadProfile();
     loadCloudAndMerge().then(function (changed) {

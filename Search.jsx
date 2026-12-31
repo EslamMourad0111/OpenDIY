@@ -1,7 +1,7 @@
 import React,{useEffect,useState,useMemo,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {View} from 'react-native-web';
-import {t,memberLink,followingLink} from './MemberDirectory.jsx';
+import {t,memberLink,followingLink,Portrait,useMedia} from './MemberDirectory.jsx';
 import {searchLocal,normalize} from './searchLogic.js';
 const language=t('ar','en');
 document.documentElement.lang=language;
@@ -13,11 +13,11 @@ const tabs=[['all',t('الكل','All')],['members',t('الأعضاء','People')]
 const url=(file,params={},hash='')=>file+'?'+new URLSearchParams({...params,lang:language})+hash;
 const groups=t({members:'الأعضاء',products:'المنتجات',projects:'مشاريع الورشة',courses:'الكورسات والورش'},{members:'People',products:'Products',projects:'Workshop projects',courses:'Courses & workshops'});
 function SearchIcon(){return <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5" strokeLinecap="round"/></svg>}
-function Result({kind,row}){
+function Result({kind,row,photo}){
  const l=row[language],member=kind==='members';
  const href=member?memberLink(row.username):kind==='products'?url('index.html',{listing:row.model},'#market'):kind==='projects'?url('index.html',{model:row.model,split:0}):url('courses.html',{},'#'+row.id);
  return <article className={'globalResult '+(member?'personResult':'')}>
-  {member?<span className="memberInitial">{Array.from(row.display_name||row.username)[0]}</span>:<a href={href} className="resultMedia" tabIndex={-1} aria-hidden="true"><img src={'assets/images/thumbs/'+row.model+'.webp'} loading="lazy" alt=""/></a>}
+  {member?<a href={href} className="personAvatar" aria-label={row.display_name}><Portrait member={row} photo={photo}/></a>:<a href={href} className="resultMedia" tabIndex={-1} aria-hidden="true"><img src={'assets/images/thumbs/'+row.model+'.webp'} loading="lazy" alt=""/></a>}
   <div className="resultCopy"><span className="resultKind">{member?t('عضو OpenDIY','OpenDIY member'):kind==='products'?t('منتج · قريبًا','Product · Coming soon'):kind==='projects'?t('مشروع تفاعلي','Interactive project'):l.category}</span>
   <h3><a href={href}>{member?row.display_name:l.name}</a></h3>
   {member?<><div className="handle" dir="ltr">@{row.username}</div>{row.bio&&<p>{row.bio}</p>}</>:<p>{l.summary}</p>}
@@ -55,6 +55,7 @@ function App(){
  return()=>{live=false;clearTimeout(timer)};
  },[query,searchable,auth]);
  const results={...local,members:member.query===query?member.rows:[]};
+ const media=useMedia(auth.sb,results.members);
  const keys=tab==='all'?['members','products','projects','courses']:[tab];
  const count=keys.reduce((n,k)=>n+results[k].length,0);
  const memberLoading=keys.includes('members')&&searchable&&auth.state==='ready'&&(member.query!==query||member.state==='loading');
@@ -74,10 +75,9 @@ function App(){
  const rows=results[k];
  if(k==='members'&&(auth.state==='guest'||auth.state==='unavailable'||member.state==='error'))return <section key={k} className="resultSection"><h2>{groups[k]}</h2><article className="searchNotice">{auth.state==='guest'?<>{t('سجّل دخولك للبحث عن الأعضاء وعرض ملفاتهم.','Sign in to search for members and see their profiles.')} <a className="memberOutline" href="./">{t('تسجيل الدخول','Sign in')}</a></>:t('البحث عن الأعضاء غير متاح مؤقتًا. جرّب مرة تانية.','Member search is temporarily unavailable. Try again.')}</article></section>;
  if(!rows.length)return null;
- return <section key={k} className="resultSection"><div className="resultHead"><h2>{groups[k]}</h2>{tab==='all'&&rows.length>3&&<button className="memberOutline" onClick={()=>setTab(k)}>{t('عرض الكل','View all')} ({rows.length})</button>}</div><div className="globalResults">{(tab==='all'?rows.slice(0,3):rows).map(r=><Result key={r.username||r.id} row={r} kind={k}/>)}</div></section>
+ return <section key={k} className="resultSection"><div className="resultHead"><h2>{groups[k]}</h2>{tab==='all'&&rows.length>3&&<button className="memberOutline" onClick={()=>setTab(k)}>{t('عرض الكل','View all')} ({rows.length})</button>}</div><div className="globalResults">{(tab==='all'?rows.slice(0,3):rows).map(r=><Result key={r.username||r.id} row={r} kind={k} photo={media.get(r.username)?.avatar}/>)}</div></section>
  })}
  {!count&&!memberLoading&&!memberWarning&&auth.state!=='loading'&&<section className="globalEmpty"><h2>{t('مفيش نتائج مطابقة','No matching results')}</h2><p>{t('جرّب كلمة أقصر أو غيّر نوع البحث.','Try a shorter term or another result type.')}</p></section>}
- {tab==='members'&&auth.state==='ready'&&member.state==='done'&&member.query===query&&!results.members.length&&<p>{t('الأعضاء اللي مش مفعّلين الظهور مش بيظهروا في البحث.','Members who disable discovery do not appear in search.')}</p>}
  </>}
  </main></View>
 }

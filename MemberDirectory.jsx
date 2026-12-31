@@ -10,10 +10,37 @@ export const memberLink=(handle='')=>valid(key(handle))?(reserved.has(key(handle
 export const followingLink=()=> '/members.html?following=1&lang='+t('ar','en');
 localStorage.setItem('diyLanguage',JSON.stringify(t('ar','en')));localStorage.opendiyLang=t('ar','en');
 const failure=t('تعذّر الاتصال بدليل الأعضاء. حاول مرة تانية.','Could not connect to the member directory. Try again.');
-const chatFailure=t('المراسلة غير متاحة. تأكد من تفعيل الظهور والرسائل في حسابك ومن إعدادات العضو.','Messaging unavailable. Check your discovery and messaging settings and the member’s preferences.');
+const chatFailure=t('المراسلة غير متاحة. راجع إعدادات الرسائل.','Messaging unavailable. Check your message settings.');
 function ownURL(handle){
- const url=new URL(location.href);url.searchParams.delete('u');url.searchParams.set('lang',t('ar','en'));
- if(valid(handle))history.replaceState(null,'',url.pathname+'?'+url.searchParams.toString()+'#@'+handle);
+ if(valid(handle)&&new URLSearchParams(location.search).get('settings')!=='1')history.replaceState(null,'',memberLink(handle));
+}
+const imageData=value=>typeof value==='string'&&value.startsWith('data:image/jpeg;base64,/9j/')?value:'';
+export function useMedia(sb,rows,cover=false){
+ const handles=(rows||[]).map(row=>row.username).filter(valid).slice(0,30).join(',');
+ const [media,update]=useState(new Map());
+ useEffect(()=>{
+   let live=true;update(new Map());
+   if(!handles||!sb)return;
+   (async()=>{
+    const {data,error}=await sb.rpc('member_media',{handles:handles.split(','),include_cover:cover});
+    if(!live||error)return;
+    update(new Map((data||[]).map(item=>[item.username,{avatar:imageData(item.avatar),cover:imageData(item.cover)}])));
+   })().catch(()=>{});
+   return()=>{live=false};
+ },[sb,handles,cover]);
+ return media;
+}
+export function Portrait({member,photo}){
+ const [failed,fail]=useState('');
+ return <span className="memberInitial" aria-hidden="true">{photo&&photo!==failed?<img alt="" src={photo} onError={()=>fail(photo)}/>:Array.from(member.display_name||member.username)[0]?.toUpperCase()}</span>
+}
+function OwnerIdentity({sb,directory}){
+ const [followers,setFollowers]=useState(null),[copy,setCopy]=useState('');
+ const handle=directory.username;
+ useEffect(()=>{let live=true;sb.rpc('member_follow_state',{handle}).then(({data})=>{if(live)setFollowers(data?.[0]?.followers??null)});return()=>{live=false}},[handle,sb]);
+ return <section className="profileIdentity"><div className="handle"><bdi dir="ltr">@{handle}</bdi>{followers!=null&&<> · {followers} {t('متابع',followers===1?'follower':'followers')}</>}</div>
+ <div className="memberActions"><a className="memberOutline" href={'/profile.html?settings=1&lang='+t('ar','en')}>{t('تعديل الملف','Edit profile')}</a><button className="memberOutline" onClick={async()=>{const url=location.origin+memberLink(handle);try{await navigator.clipboard.writeText(url);setCopy(t('تم النسخ','Copied'))}catch{setCopy(url)}}}>{t('نسخ رابط الملف','Copy profile link')}</button><a className="memberOutline" href={followingLink()}>{t('المتابَعون','Following')}</a><span role="status">{copy}</span></div>
+ {!directory.discoverable&&!directory.listed_name&&<p>{t('اسم المستخدم ظاهر للأعضاء. احفظ اسم العرض من الإعدادات عشان يقدروا يلاقوك بالاسم كمان.','Members can find your handle. Save a display name in settings to make that name searchable too.')}</p>}</section>
 }
 function PasswordSettings({sb,user}){
  const [busy,setBusy]=useState(false),[status,setStatus]=useState('');
@@ -43,14 +70,14 @@ export function MemberSettings({sb,user,name,settings=false,profileBio='',onSave
  const [directory,setDirectory]=useState(null),[status,setStatus]=useState(''),[busy,setBusy]=useState(false),[section,setSection]=useState(new URLSearchParams(location.search).get('section')==='privacy'?'privacy':'identity');
  async function load(){
   setStatus('');setBusy(true);
-  try{const {data,error}=await sb.from('member_directory').select('username,display_name,bio,discoverable,allow_messages').eq('owner',user.id).single();if(error)throw error;setDirectory(data);ownURL(data.username)}
+  try{const {data,error}=await sb.from('member_directory').select('*').eq('owner',user.id).single();if(error)throw error;setDirectory(data);ownURL(data.username)}
   catch{setStatus(failure)}finally{setBusy(false)}
  }
  useEffect(()=>{load()},[user.id,name]);
  async function saveFields(fields){
   if(busy)return;setBusy(true);setStatus('');
   try{
-   const {data,error}=await sb.from('member_directory').update(fields).eq('owner',user.id).select('username,display_name,bio,discoverable,allow_messages').single();
+   const {data,error}=await sb.from('member_directory').update(fields).eq('owner',user.id).select('*').single();
    if(error){if(error.code==='23505'){setStatus(t('الاسم ده مستخدم بالفعل. جرّب اسم تاني.','That username is taken. Try another.'));return}if(error.message?.includes('RESERVED_USERNAME')){setStatus(t('اسم المستخدم محجوز.','Username is reserved.'));return}throw error}
    setDirectory(data);ownURL(data.username);setStatus(t('تم حفظ إعدادات حسابك.','Account settings saved.'));
   }catch{setStatus(failure)}finally{setBusy(false)}
@@ -65,18 +92,22 @@ export function MemberSettings({sb,user,name,settings=false,profileBio='',onSave
   if(!valid(username)||reserved.has(username)){setStatus(t('اختار ٣–٣٠ حرف إنجليزي أو رقم أو _ واسم غير محجوز.','Use 3–30 English letters, numbers or _, and a non-reserved name.'));return}saveFields({username})
  }
  if(!directory)return <p role="status">{busy?t('جاري تحميل إعدادات الحساب…','Loading account settings…'):status}</p>;
- if(!settings)return <section className="profileIdentity"><div className="handle" dir="ltr">@{directory.username}</div><div className="memberActions"><a className="memberOutline" href={memberLink(directory.username)}>{t('عرض ملفي','View my profile')}</a><a className="memberOutline" href={followingLink()}>{t('المتابَعون','Following')}</a></div>{!directory.discoverable&&<aside className="privacyNotice"><p>{t('ملفك مش ظاهر في نتائج البحث. فعّل الظهور عشان الأعضاء يقدروا يلاقوك بالاسم.','Your profile is hidden in search. Enable discovery to let members find you by name.')}</p><a className="memberPrimary" href={'/profile.html?settings=1&section=privacy&lang='+t('ar','en')}>{t('إعدادات الظهور','Discovery settings')}</a></aside>}</section>;
+ if(!settings)return <OwnerIdentity sb={sb} directory={directory}/>;
  return <section className="settingsPage"><h1>{t('الإعدادات','Settings')}</h1><a href={'/profile.html?lang='+t('ar','en')}>{t('الرجوع للملف الشخصي','Back to profile')}</a>
  <nav className="settingsTabs" aria-label={t('أقسام الإعدادات','Settings sections')}>{[['identity',t('الحساب','Account')],['password',t('كلمة السر','Password')],['privacy',t('الخصوصية','Privacy')]].map(([id,label])=><button key={id} type="button" className={section===id?'active':''} aria-pressed={section===id} disabled={busy} onClick={()=>{setSection(id);setStatus('')}}>{label}</button>)}</nav>
- {section==='identity'&&<><section className="settingsCard"><h2>{t('تعديل الاسم','Edit name')}</h2><form className="memberForm" onSubmit={saveName}><label>{t('الاسم الكامل','Full name')}<input name="name" maxLength={80} required defaultValue={directory.display_name||name}/></label><small>{t('الاسم بيظهر على الملف وفي البحث لو فعّلت الظهور.','Your name appears on your profile and in search if discovery is enabled.')}</small><button className="memberPrimary" disabled={busy}>{t('حفظ الاسم','Save name')}</button></form></section>
+ {section==='identity'&&<><section className="settingsCard"><h2>{t('تعديل الاسم','Edit name')}</h2><form className="memberForm" onSubmit={saveName}><label>{t('الاسم الكامل','Full name')}<input name="name" maxLength={80} required defaultValue={directory.display_name||name}/></label><small>{t('بعد الحفظ، الأعضاء هيقدروا يلاقوك بالاسم واسم المستخدم.','Saving this name makes it searchable by signed-in members.')}</small><button className="memberPrimary" disabled={busy}>{t('حفظ الاسم','Save name')}</button></form></section>
  <section className="settingsCard"><h2>{t('تعديل اسم المستخدم','Edit username')}</h2><form className="memberForm" onSubmit={saveUsername}><label>{t('اسم المستخدم','Username')}<input name="username" dir="ltr" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={30} required defaultValue={directory.username}/></label><small dir="ltr">{location.origin+memberLink(directory.username)}</small><button className="memberPrimary" disabled={busy}>{t('حفظ اسم المستخدم','Save username')}</button></form></section>
  <section className="settingsCard"><h2>{t('تعديل النبذة','Edit bio')}</h2><form className="memberForm" onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const bio=String(f.get('bio')).trim();if(onSaveBio&&await onSaveBio(bio))setStatus(t('تم حفظ النبذة.','Bio saved.'));else setStatus(failure)}}><textarea name="bio" maxLength={2000} defaultValue={profileBio}/><button className="memberPrimary" disabled={busy}>{t('حفظ النبذة الخاصة','Save private bio')}</button></form></section></>}
  {section==='password'&&<PasswordSettings sb={sb} user={user}/>}
- {section==='privacy'&&<section className="settingsCard"><h2>{t('الخصوصية والظهور','Privacy & discovery')}</h2><form className="memberForm" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);saveFields({discoverable:f.has('discoverable'),allow_messages:f.has('allow_messages'),bio:String(f.get('bio')).trim()})}}><label className="memberCheck"><input type="checkbox" name="discoverable" defaultChecked={directory.discoverable}/>{t('اظهر اسمي واسم المستخدم ونبذتي العامة للأعضاء المسجلين في البحث','Let signed-in members find my name, username and public bio in search')}</label><label className="memberCheck"><input type="checkbox" name="allow_messages" defaultChecked={directory.allow_messages}/>{t('السماح بالرسائل الخاصة من الأعضاء (مع تفعيل الظهور)','Allow messages from members (requires discovery)')}</label><label>{t('النبذة العامة (اختياري)','Public bio (optional)')}<textarea name="bio" maxLength={500} defaultValue={directory.bio}/></label><small>{t('البريد ورقم الهاتف والمشاريع الخاصة مش بتظهر للأعضاء. تقدر تلغي الظهور في أي وقت.','Email, phone and private projects remain private. Disable discovery at any time.')}</small><button className="memberPrimary" disabled={busy}>{t('حفظ الخصوصية','Save privacy')}</button></form></section>}
+ {section==='privacy'&&<section className="settingsCard"><h2>{t('الخصوصية','Privacy')}</h2><form className="memberForm" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);saveFields({share_avatar:f.has('share_avatar'),share_cover:f.has('share_cover'),...directory.discoverable&&{allow_messages:f.has('allow_messages'),bio:String(f.get('bio')).trim()}})}}>
+ {['share_avatar','share_cover'].map((id,i)=><label key={id} className="memberCheck"><input type="checkbox" name={id} defaultChecked={directory[id]}/>{i?t('عرض الغلاف لأعضاء المجتمع','Show my cover to members'):t('عرض صورتي للأعضاء في البحث والملف','Show my uploaded photo in member search and on my profile')}</label>)}
+ {directory.discoverable&&<><label className="memberCheck"><input type="checkbox" name="allow_messages" defaultChecked={directory.allow_messages}/>{t('السماح برسائل الأعضاء','Allow messages from members')}</label>
+ <label>{t('النبذة العامة','Public bio')}<textarea name="bio" maxLength={500} defaultValue={directory.bio}/></label></>}
+ <small>{t('البريد والموبايل والعمر والمشاريع الخاصة مش بيظهروا للأعضاء.','Email, phone, age and private projects stay private.')}</small><button className="memberPrimary" disabled={busy}>{t('حفظ الخصوصية','Save privacy')}</button></form></section>}
  <div role="status">{busy?t('جاري الحفظ…','Saving…'):status}</div></section>
 }
-function MemberCard({member}){
- return <article className="memberCard"><span className="memberInitial" aria-hidden="true">{Array.from(member.display_name||member.username)[0]}</span><div>
+function MemberCard({member,photo}){
+ return <article className="memberCard"><Portrait member={member} photo={photo}/><div>
  <h2>{member.display_name}</h2><div className="handle" dir="ltr">@{member.username}</div><a className="memberOutline" href={memberLink(member.username)}>{t('عرض الملف','View profile')}</a>
  </div></article>
 }
@@ -104,6 +135,7 @@ function InlineMessage({sb,member}){
  </form></section>}</>
 }
 function Profile({sb,member}){
+ const media=useMedia(sb,[member],true).get(member.username);
  const [state,setState]=useState(null),[projects,setProjects]=useState(null),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[copied,setCopied]=useState(false);
  useEffect(()=>{let live=true;(async()=>{try{
  const [f,p]=await Promise.all([sb.rpc('member_follow_state',{handle:member.username}),sb.rpc('member_public_projects',{handle:member.username})]);if(!live)return;
@@ -114,7 +146,7 @@ function Profile({sb,member}){
  try{const result=await sb.rpc('set_member_follow',{handle:member.username,follow_state:!state.following});if(result.error)throw result.error;
  const next=await sb.rpc('member_follow_state',{handle:member.username});if(next.error)throw next.error;setState(next.data?.[0]||null)}catch{setStatus(failure)}finally{setBusy(false)}
  }
- return <><article className="memberProfile"><div className="memberProfileHeading"><span className="memberInitial">{Array.from(member.display_name||member.username)[0]}</span><div><h1>{member.display_name}</h1><div className="handle" dir="ltr">@{member.username}</div>{state&&<p>{state.followers} {t('متابع','followers')}</p>}</div></div>
+ return <><article className="memberProfile"><div className="makerCover">{media?.cover&&<img src={media.cover} alt=""/>}</div><div className="memberProfileHeading"><Portrait member={member} photo={media?.avatar}/><div><h1>{member.display_name}</h1><div className="handle" dir="ltr">@{member.username}</div>{state&&<p>{state.followers} {t('متابع','followers')}</p>}</div></div>
  {member.bio&&<p>{member.bio}</p>}
  <div className="memberActions">
  {state&&!state.is_own&&<button className={state.following?'memberOutline':'memberPrimary'} disabled={busy} aria-pressed={state.following} onClick={follow}>{state.following?t('إلغاء المتابعة','Unfollow'):t('متابعة','Follow')}</button>}
@@ -127,7 +159,8 @@ function Profile({sb,member}){
 function Following({sb}){
  const [data,setData]=useState(null),[status,setStatus]=useState('');
  useEffect(()=>{let live=true;Promise.all([sb.rpc('followed_members'),sb.rpc('followed_member_projects')]).then(([m,p])=>{if(!live)return;if(m.error||p.error)throw Error();setData({members:m.data||[],projects:p.data||[]})}).catch(()=>{if(live)setStatus(failure)});return()=>{live=false}},[]);
- return <><h1>{t('المتابَعون','Following')}</h1><p>{t('آخر المشاريع المنشورة من الأعضاء اللي بتتابعهم.','Latest published projects from members you follow.')}</p><div role="status">{status}</div>{data?<><h2>{t('المشاريع','Projects')}</h2>{data.projects.length?<Projects projects={data.projects} feed/>:<p>{t('مفيش مشاريع منشورة من متابَعين لسه.','No published projects from your following yet.')}</p>}<h2>{t('الأعضاء اللي بتتابعهم','People you follow')}</h2><div className="memberGrid">{data.members.map(m=><MemberCard key={m.username} member={m}/>)}</div>{!data.members.length&&<a className="memberPrimary" href={memberLink()}>{t('ابحث عن أعضاء','Find people')}</a>}</>:!status&&<p>{t('جاري التحميل…','Loading…')}</p>}</>
+ const media=useMedia(sb,data?.members);
+ return <><h1>{t('المتابَعون','Following')}</h1><p>{t('آخر المشاريع المنشورة من الأعضاء اللي بتتابعهم.','Latest published projects from members you follow.')}</p><div role="status">{status}</div>{data?<><h2>{t('المشاريع','Projects')}</h2>{data.projects.length?<Projects projects={data.projects} feed/>:<p>{t('مفيش مشاريع منشورة من متابَعين لسه.','No published projects from your following yet.')}</p>}<h2>{t('الأعضاء اللي بتتابعهم','People you follow')}</h2><div className="memberGrid">{data.members.map(m=><MemberCard key={m.username} member={m} photo={media.get(m.username)?.avatar}/>)}</div>{!data.members.length&&<a className="memberPrimary" href={memberLink()}>{t('ابحث عن أعضاء','Find people')}</a>}</>:!status&&<p>{t('جاري التحميل…','Loading…')}</p>}</>
 }
 export function Directory({sb,user}){
  const params=new URLSearchParams(location.search),handle=key(params.get('u')||routeHandle()),following=params.get('following')==='1';
@@ -139,5 +172,5 @@ export function Directory({sb,user}){
  <header className="memberNav"><a href="./"><b>OPEN<span style={{color:'#d71934'}}>DIY</span></b></a><a href={'search.html?lang='+t('ar','en')}>{t('البحث','Search')}</a><a href={followingLink()}>{t('المتابَعون','Following')}</a><a href={'profile.html?lang='+t('ar','en')}>{t('ملفي الشخصي','My profile')}</a><a href={handle?memberLink(handle)+(memberLink(handle).includes('?')?'&':'?')+'lang='+t('en','ar'):'/members.html?following=1&lang='+t('en','ar')}>{t('EN','AR')}</a><button type="button" data-drawer aria-label={t("القائمة","Menu")}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></header>
  <main>{!user?<article><h1>{t('مجتمع OpenDIY','OpenDIY community')}</h1><p>{t('سجّل دخولك عشان تشوف ملفات الأعضاء وتتابعهم.','Sign in to view and follow member profiles.')}</p><a className="memberPrimary" href="./">{t('العودة للورشة وتسجيل الدخول','Go to workshop and sign in')}</a></article>:following?<Following sb={sb}/>:<>
  <a href={memberLink()}>{t('الرجوع للبحث','Back to member search')}</a>
- <div role="status">{status||(!results?t('جاري التحميل…','Loading…'):'')}</div>{results?.length===0&&<article>{t('العضو غير متاح أو اختار إخفاء حسابه.','This member is unavailable or has hidden their profile.')}</article>}{results?.[0]&&<Profile sb={sb} member={results[0]}/>}</>}</main></View>
+ <div role="status">{status||(!results?t('جاري التحميل…','Loading…'):'')}</div>{results?.length===0&&<article>{t('الملف غير متاح.','This profile is unavailable.')}</article>}{results?.[0]&&<Profile sb={sb} member={results[0]}/>}</>}</main></View>
 }

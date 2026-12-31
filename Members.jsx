@@ -3,11 +3,24 @@ import {createRoot} from 'react-dom/client';
 import {ar,t,Directory,routeHandle} from './MemberDirectory.jsx';
 document.documentElement.lang=t('ar','en');document.documentElement.dir=t('rtl','ltr');
 document.body.classList.toggle('light',(localStorage.diyTheme||'').includes('light'));
-const root=createRoot(document.querySelector('#root'));
+const root={render:tree=>createRoot(document.querySelector('#root')).render(tree)};
 async function boot(){
  const cfg=window.OPENDIY_SUPABASE;
  const sb=window.OpenDIYClient;
  const {data:{user}}=await sb.auth.getUser();
+ const params=new URLSearchParams(location.search);
+ const handle=(params.get('u')||routeHandle()).replace(/^@/,'').trim().toLowerCase();
+ if(user&&handle&&!params.has('following')){
+   const own=await sb.from('member_directory').select('username').eq('owner',user.id).maybeSingle();
+   if(own.data?.username===handle){
+     const app=document.createElement('script');
+     app.src='/studio.js?v=33';
+     app.onerror=()=>location.replace('/profile.html?lang='+t('ar','en'));
+     document.title='OpenDIY · @'+handle;
+     document.body.appendChild(app);
+     return;
+   }
+ }
  root.render(<Directory sb={sb} user={user}/>);
  if(user)sb.auth.onAuthStateChange((_event,session)=>{if(!session||session.user.id!==user.id)location.reload()});
 }

@@ -8,3 +8,34 @@
 .chatLayout{display:grid;grid-template-columns:minmax(180px,290px) minmax(0,1fr);gap:12px}.chatInbox,.chatThread{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px;min-width:0}.chatInbox button{display:flex;flex-direction:column;gap:5px;width:100%;text-align:start;padding:12px;border-radius:8px;overflow:hidden}.chatInbox button.current{background:#c8102e;color:white}.chatInbox button span,.chatInbox button small{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.chatHeading{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:12px}.chatHeading a{overflow-wrap:anywhere}.chatMessages{height:min(50vh,470px);min-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px 0}.chatBubble{max-width:85%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}.chatBubble.mine{align-self:flex-end;background:#a90928;color:white;border-color:#a90928}.chatBubble time{display:block;font-size:11px;opacity:.8;margin-top:6px}.chatComposer{margin:0;padding:0;border:0}.chatComposer>div{display:flex;gap:8px;align-items:stretch}.chatComposer textarea{min-height:54px;margin:5px 0;resize:vertical}.chatComposer button{margin:5px 0}.chatInbox{max-height:65vh;overflow:auto}@media(max-width:650px){.chatLayout{grid-template-columns:1fr}.chatInbox{max-height:180px}.chatMessages{height:42vh}}
 .memberActions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}.memberProfile{padding:clamp(20px,4vw,34px);margin:18px 0 24px}.memberProfileHeading{display:flex;align-items:center;gap:18px}.memberProfileHeading h1{margin:0;overflow-wrap:anywhere}.memberProfileHeading p{margin:6px 0}.memberProfileHeading .memberInitial{width:76px;height:76px;font-size:34px}.memberProfile .handle{color:var(--sub);font-size:17px;text-align:start}.profileMessage{flex-basis:100%;width:100%}.profileMessage form{margin:0;padding:16px;border:1px solid var(--line);border-radius:12px}.profileMessage textarea{margin-bottom:0}.memberProjectGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px;margin:16px 0 26px}.memberProject img{width:100%;height:200px;object-fit:cover;border-radius:10px}.memberProject h3{margin:12px 0 6px}.memberProject p{white-space:pre-wrap;overflow-wrap:anywhere}.publishCheck{display:flex;gap:10px;align-items:start;margin:12px 0}.publishCheck input{width:auto;margin:4px 0;accent-color:#c8102e}
 .studioNav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:3px 0 12px}.studioNav>a{font-weight:650}.studioMenu{position:relative;z-index:15}.studioMenu summary{cursor:pointer;display:flex;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;list-style:none}.studioMenu summary::-webkit-details-marker{display:none}.studioMenu nav{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:210px;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px;box-shadow:0 10px 35px #0004}.studioMenu nav a,.studioMenu nav button{padding:12px;text-align:start;border-radius:8px}.studioMenu nav a:hover,.studioMenu nav button:hover{background:var(--line);text-decoration:none}.profileIdentity{margin-top:-8px}.profileIdentity .handle{font-size:17px;color:var(--sub);text-align:start}.privacyNotice{border:1px solid var(--line);padding:14px;border-radius:12px;background:var(--panel);margin:12px 0}.privacyNotice p{margin:0 0 8px}.settingsPage{max-width:820px;width:100%;margin:0 auto}.settingsPage h1{margin:6px 0 12px}.settingsTabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:16px 0;padding-bottom:9px}.settingsTabs button{padding:10px 16px;font-weight:bold;border-radius:8px}.settingsTabs button.active{background:#c8102e;color:white}.settingsCard{border:1px solid var(--line);padding:20px;border-radius:14px;background:var(--panel);margin-bottom:14px}.settingsCard h2{font-size:20px}.settingsCard .memberForm{background:transparent}.settingsCard [role=status]{margin:8px 0 0}.settingsCard form label{display:block}.settingsCard form .memberCheck{display:flex}.settingsCard form label input{margin-top:8px}.settingsCard form small{margin:0 0 12px}.settingsPage [role=status]{color:var(--sub)}@media(max-width:600px){.studioNav{gap:10px;font-size:13px}.studioNav>a:first-child{font-size:13px}.studioMenu nav{min-width:185px}.settingsCard{padding:15px}.settingsTabs{justify-content:space-between}.settingsTabs button{flex:1;padding:10px 6px}}
+
+/* Shared member identity and settings */
+.memberInitial{overflow:hidden}
+.memberInitial img,.makerCover img{display:block;width:100%;height:100%;object-fit:cover}
+.memberProfile{--inset:clamp(18px,3vw,32px);padding:0 var(--inset) 22px;overflow:hidden}
+.makerCover{height:clamp(155px,27vw,325px);margin-inline:calc(-1 * var(--inset));background:repeating-radial-gradient(circle at 78% 130%,transparent 0 34px,#ffffff25 35px 36px),linear-gradient(125deg,#10151e,#333846 32%,#b50930 77%,#ed273c)}
+.memberProfileHeading{align-items:start;flex-direction:column;gap:14px;margin-top:-58px}
+.memberProfileHeading>div{min-width:0;max-width:100%}
+.memberProfileHeading .memberInitial{width:116px;height:116px;border:5px solid var(--panel);font-size:44px}
+.memberProfileHeading .handle,.profileIdentity .handle{text-align:match-parent;overflow-wrap:anywhere}
+.memberProfile>p{white-space:pre-wrap;overflow-wrap:anywhere}
+.memberPrimary,.memberOutline,.settingsTabs button{border-radius:12px;min-height:42px}
+.memberOutline{border:none;background:color-mix(in srgb,currentColor 8%,var(--panel))}
+.memberPrimary:hover,.memberOutline:hover{filter:brightness(.94);text-decoration:none}
+.personResult .personAvatar{padding:0;flex:none}
+.personResult .memberInitial{height:66px;width:66px}
+.personResult .resultCopy{min-width:0}
+.personResult h3{overflow-wrap:anywhere}
+.personResult:hover{border-color:color-mix(in srgb,currentColor 35%,transparent)}
+.settingsCard .memberForm{padding:0;border:0}
+.settingsCard h2{margin:0 0 18px}
+.settingsTabs button.active{background:color-mix(in srgb,currentColor 10%,var(--panel));color:inherit}
+.settingsTabs button{font-size:15px;text-align:start}
+.settingsPage .memberCheck input{flex:none;width:19px;height:19px;margin:2px 0}
+@media(min-width:760px){
+.settingsPage{max-width:980px;display:grid;column-gap:clamp(24px,6vw,92px);grid-template-columns:minmax(180px,1fr) minmax(0,3fr);align-items:start}
+.settingsPage>h1,.settingsPage>a{grid-column:1/-1;justify-self:start}
+.settingsPage>.settingsTabs{grid-column:1;grid-row:3/9;flex-direction:column;flex-wrap:nowrap;border:none;position:sticky;top:18px;margin-top:16px}
+.settingsCard,.settingsPage>[role=status]{grid-column:2}
+.settingsCard{padding:25px;margin:16px 0 0;border-radius:18px}
+}

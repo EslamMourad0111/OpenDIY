@@ -231,3 +231,48 @@ html[data-theme="light"] .od-auth-card {
 @media (max-width: 520px) {
   .od-auth-card { padding: 24px 20px 20px; border-radius: 16px; }
 }
+
+/* OpenDIY account controls */
+.od-auth-card{background:#191a1f;color:#f6f6f7;width:min(424px,100%);padding:24px 28px;border-radius:21px;overscroll-behavior:contain;line-height:1.4;color-scheme:dark}
+html[data-theme="light"] .od-auth-card{background:#fff;color:#16171b;color-scheme:light}
+.od-auth-card .od-auth-logo{display:flex;align-items:center;margin:0 0 15px;text-transform:uppercase;font:900 19px/30px Arial;letter-spacing:-.7px}
+.od-auth-logo:before{content:"";width:24px;height:24px;background:url(/assets/icons/favicon.svg) center/contain no-repeat;margin-inline-end:6px}
+.od-auth-title{font-size:25px;line-height:1.3;font-weight:750}
+.od-auth-sub{margin-bottom:14px}
+.od-auth-card .od-auth-close{font:26px/1 Arial;border:none}
+.od-auth-close:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
+.od-auth-field{position:relative;margin-bottom:10px}
+.od-auth-field label{margin-bottom:4px}
+.od-auth-field input{height:46px;border:1px solid color-mix(in srgb,currentColor 26%,transparent);font-size:16px;border-radius:11px;min-width:0;max-width:100%}
+.od-auth-field input:focus{border-color:currentColor;box-shadow:0 0 0 3px #d3123226}
+#od-password{padding-inline-end:48px}
+.od-auth-field [data-od=eye]{position:absolute;inset-inline-end:2px;bottom:1px;display:grid;place-items:center;width:44px;height:44px;color:inherit;opacity:.8}
+.od-auth-field [aria-pressed=false] .eyeOff{display:none}
+.od-auth-field small,.od-directory-note{display:block;font:normal 12px/1.45 system-ui;opacity:.78;margin:6px 0 10px}
+.od-auth-card [data-od=goto-forgot]{color:inherit;text-decoration:underline;font-size:13px;margin-bottom:10px}
+.od-auth-or{margin:12px 0}
+.od-auth-primary,.od-auth-google{min-height:46px;border-radius:12px}
+.od-auth-primary,html:not(.od-member) header .tools #acct65{background:#d40b32;color:white}
+.od-auth-google{border:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.od-auth-links{justify-content:center;margin:14px auto 0}
+.od-auth-links button{font-weight:650;text-decoration:underline;text-underline-offset:3px;color:inherit}
+html:not(.od-member) header .tools #acct65,html:not(.od-member) #nav #signup65{align-items:center;justify-content:center;padding:0 14px;min-height:40px;border-radius:12px;white-space:nowrap;font-weight:700;border:0}
+html:not(.od-member) #nav #signup65{display:inline-flex;background:#e9e9e9;color:#181818}
+html:not(.od-member) #nav #signup65:after{display:none}
+html.od-member #nav #signup65{display:none}
+@media(max-width:700px){html:not(.od-member) header .tools #acct65{min-width:40px;padding:0 7px}.od-auth-card{padding:20px}.od-auth-overlay{padding:10px}.od-auth-field input{height:44px}.od-auth-card .od-auth-title{font-size:22px}}
+.od-auth-card[dir=rtl] .od-auth-logo{justify-content:flex-end}
+#nav #signup65{height:41px;align-self:center}
+html:not(.od-member) header .tools #acct65{width:auto;height:41px}
+@media(min-width:1201px){
+ html:not(.od-member) header .tools #acct65 svg{display:none}
+ html:not(.od-member) header .tools #acctName65{display:inline;color:inherit;font-size:14px}
+ html:not(.od-member) #nav #signup65{display:none}
+}
+#signupQuick{display:none}
+@media(min-width:1201px){
+ html:not(.od-member) header .tools #signupQuick{display:inline-flex;width:auto;height:41px;align-items:center;justify-content:center;padding-inline:14px;color:#181818;background:#e9e9e9;border-radius:12px;font-weight:700;font-size:14px;white-space:nowrap}
+ header .tools #join65{border-radius:12px}
+}
+@media(max-width:700px){html:not(.od-member) header .tools #acct65{width:40px}}
+html[lang=en] #signupQuick .helpEn,html[lang=ar] #signupQuick .helpAr{display:inline}
