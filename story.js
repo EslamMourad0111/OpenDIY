@@ -1,27 +1,36 @@
 (() => {
  const track=document.querySelector('.storyTrack'), box=document.querySelector('#showcase'), cv=box.querySelector('canvas');
- const chapters=[...track.querySelectorAll('article')], buttons=[...track.querySelectorAll('.chapterBar button')];
+ const buttons=[...track.querySelectorAll('.chapterBar button')];
  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
- let active=0, progress=0, yaw=0, render=()=>{}, frame=0, start=0, initial=0, angle=0;
- function chapter(n){
-  if(n===active)return;
-  active=n;
-  chapters.forEach((item,i)=>{item.hidden=n!==i;buttons[i].setAttribute('aria-pressed',String(n===i))});
-  if(!reduce.matches)chapters[n].animate([{opacity:0,transform:'translateY(18px) rotateX(-9deg)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'});
+ let progress=0,yaw=0,render=()=>{},frame=0,angle=0;
+ function draw(value){
+  progress=value;
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Math.round(value))));
+  render();
  }
- function sticky(){return getComputedStyle(track.firstElementChild).position==='sticky'}
+ const pinned=()=>getComputedStyle(box.parentElement).position==='sticky';
  function follow(){
-  if(!sticky())return;
-  const p=Math.max(0,Math.min(2,-track.getBoundingClientRect().top/(track.offsetHeight-innerHeight)*2));
-  if(p!==progress){progress=p;chapter(Math.round(p));render()}
+  if(reduce.matches||!pinned())return;
+  const rect=track.getBoundingClientRect();
+  const value=Math.min(2,Math.max(0,-rect.top/Math.max(1,rect.height-innerHeight)*2));
+  if(progress!==value){cancelAnimationFrame(frame);draw(value)}
  }
- buttons.forEach((b,n)=>b.onclick=()=>{
-  if(sticky()){scrollTo({top:track.offsetTop+(track.offsetHeight-innerHeight)*n/2,behavior:'smooth'});return}
-  cancelAnimationFrame(frame);chapter(n);initial=progress;start=performance.now();
-  function tick(now){const f=reduce.matches?1:Math.min(1,(now-start)/820);progress=initial+(n-initial)*f*f*(3-2*f);render();if(f<1)frame=requestAnimationFrame(tick)}
-  frame=requestAnimationFrame(tick)
+ buttons.forEach((button,i)=>button.onclick=()=>{
+   if(pinned()&&!reduce.matches){
+     const top=track.getBoundingClientRect().top+scrollY+Math.max(0,track.offsetHeight-innerHeight)*i/2;
+     scrollTo({top,behavior:'smooth'});return;
+   }
+   cancelAnimationFrame(frame);
+   if(reduce.matches){draw(i);return}
+   const initial=progress,start=performance.now();
+   function tick(now){
+     const f=Math.min(1,Math.max(0,(now-start)/820));
+     draw(initial+(i-initial)*f*f*(3-2*f));if(f<1)frame=requestAnimationFrame(tick)
+   }
+   frame=requestAnimationFrame(tick)
  });
- addEventListener('scroll',follow,{passive:true});addEventListener('resize',follow);follow();
+ addEventListener('scroll',follow,{passive:true});addEventListener('resize',follow);
+ new ResizeObserver(follow).observe(track);follow();
  try{
  const T=window.THREE,gl=cv.getContext('webgl2',{alpha:true,antialias:true})||cv.getContext('webgl',{alpha:true,antialias:true});
  const scene=new T.Scene, root=new T.Group,cam=new T.OrthographicCamera(-5,5,4,-4,.1,90);
