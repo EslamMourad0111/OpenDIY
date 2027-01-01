@@ -15,7 +15,7 @@ const groups=t({members:'الأعضاء',products:'المنتجات',projects:'�
 function SearchIcon(){return <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5" strokeLinecap="round"/></svg>}
 function Result({kind,row,photo}){
  const l=row[language],member=kind==='members';
- const href=member?memberLink(row.username):kind==='products'?url('index.html',{listing:row.model},'#market'):kind==='projects'?url('index.html',{model:row.model,split:0}):url('courses.html',{},'#'+row.id);
+ const href=member?memberLink(row.username):kind==='products'?url('vision.html',{listing:row.model},'#market'):kind==='projects'?url('vision.html',{model:row.model,split:0}):url('courses.html',{},'#'+row.id);
  return <article className={'globalResult '+(member?'personResult':'')}>
   {member?<a href={href} className="personAvatar" aria-label={row.display_name}><Portrait member={row} photo={photo}/></a>:<a href={href} className="resultMedia" tabIndex={-1} aria-hidden="true"><img src={'assets/images/thumbs/'+row.model+'.webp'} loading="lazy" alt=""/></a>}
   <div className="resultCopy"><span className="resultKind">{member?t('عضو OpenDIY','OpenDIY member'):kind==='products'?t('منتج · قريبًا','Product · Coming soon'):kind==='projects'?t('مشروع تفاعلي','Interactive project'):l.category}</span>
@@ -30,8 +30,8 @@ function App(){
  const [q,setQ]=useState(initial.get('q')?.slice(0,81)||''),[tab,setTab]=useState(tabs.some(([v])=>v===initial.get('type'))?initial.get('type'):'all');
  const [auth,setAuth]=useState({state:'loading',sb:null,user:null,own:''}),[member,setMember]=useState({state:'idle',query:'',rows:[]});
  const input=useRef(null);
- const query=q.trim(), searchable=query.replace(/^@/,'').length>=1;
- const local=useMemo(()=>searchable?searchLocal(query):{products:[],projects:[],courses:[]},[query,searchable]);
+ const [page,setPage]=useState(0);useEffect(()=>setPage(0),[q,tab]);const query=q.trim(), searchable=tab==='members'||query.replace(/^@/,'').length>=1;
+ const local=useMemo(()=>searchable&&query?searchLocal(query):{products:[],projects:[],courses:[]},[query,searchable]);
  useEffect(()=>{let live=true;let subscription;
  (async()=>{try{const cfg=window.OPENDIY_SUPABASE,sb=window.OpenDIYClient;const {data:{user},error}=await sb.auth.getUser();
  if(!live)return;
@@ -49,11 +49,11 @@ function App(){
  useEffect(()=>{
  if(!searchable||auth.state!=='ready'){setMember({state:'idle',query:'',rows:[]});return}
  let live=true;setMember({state:'loading',query,rows:[]});
- const timer=setTimeout(async()=>{try{const {data,error}=await auth.sb.rpc('search_opendiy_members',{query});if(error)throw error;
- if(live)setMember({state:'done',query,rows:(data||[]).map(r=>({...r,isOwn:r.username===auth.own}))})
+ const timer=setTimeout(async()=>{try{const {data,error}=await auth.sb.rpc('search_opendiy_members',{query}).range(page*30,page*30+30);if(error)throw error;
+ if(live)setMember({state:'done',query,more:data?.length>30,rows:(data||[]).slice(0,30).map(r=>({...r,isOwn:r.username===auth.own}))})
  }catch{if(live)setMember({state:'error',query,rows:[]})}},300);
  return()=>{live=false;clearTimeout(timer)};
- },[query,searchable,auth]);
+ },[query,searchable,auth,page]);
  const results={...local,members:member.query===query?member.rows:[]};
  const media=useMedia(auth.sb,results.members);
  const keys=tab==='all'?['members','products','projects','courses']:[tab];
@@ -73,9 +73,9 @@ function App(){
  <div className="searchStatus" role="status">{memberLoading||auth.state==='loading'?t('جاري البحث…','Searching…'):t('النتائج الظاهرة: ','Results shown: ')+count}</div>
  {keys.map(k=>{
  const rows=results[k];
- if(k==='members'&&(auth.state==='guest'||auth.state==='unavailable'||member.state==='error'))return <section key={k} className="resultSection"><h2>{groups[k]}</h2><article className="searchNotice">{auth.state==='guest'?<>{t('سجّل دخولك للبحث عن الأعضاء وعرض ملفاتهم.','Sign in to search for members and see their profiles.')} <a className="memberOutline" href="./">{t('تسجيل الدخول','Sign in')}</a></>:t('البحث عن الأعضاء غير متاح مؤقتًا. جرّب مرة تانية.','Member search is temporarily unavailable. Try again.')}</article></section>;
+ if(k==='members'&&(auth.state==='guest'||auth.state==='unavailable'||member.state==='error'))return <section key={k} className="resultSection"><h2>{groups[k]}</h2><article className="searchNotice">{auth.state==='guest'?<>{t('سجّل دخولك للبحث عن الأعضاء وعرض ملفاتهم.','Sign in to search for members and see their profiles.')} <a className="memberOutline" href="/vision.html?signin=1">{t('تسجيل الدخول','Sign in')}</a></>:t('البحث عن الأعضاء غير متاح مؤقتًا. جرّب مرة تانية.','Member search is temporarily unavailable. Try again.')}</article></section>;
  if(!rows.length)return null;
- return <section key={k} className="resultSection"><div className="resultHead"><h2>{groups[k]}</h2>{tab==='all'&&rows.length>3&&<button className="memberOutline" onClick={()=>setTab(k)}>{t('عرض الكل','View all')} ({rows.length})</button>}</div><div className="globalResults">{(tab==='all'?rows.slice(0,3):rows).map(r=><Result key={r.username||r.id} row={r} kind={k} photo={media.get(r.username)?.avatar}/>)}</div></section>
+ return <section key={k} className="resultSection"><div className="resultHead"><h2>{groups[k]}</h2>{tab==='all'&&rows.length>3&&<button className="memberOutline" onClick={()=>setTab(k)}>{t('عرض الكل','View all')} ({rows.length})</button>}</div><div className="globalResults">{(tab==='all'?rows.slice(0,3):rows).map(r=><Result key={r.username||r.id} row={r} kind={k} photo={media.get(r.username)?.avatar}/>)}</div>{k==='members'&&tab==='members'&&(page>0||member.more)&&<div className="memberActions"><button className="memberOutline" disabled={!page} onClick={()=>setPage(page-1)}>{t('السابق','Previous')}</button><span>{page+1}</span><button className="memberOutline" disabled={!member.more} onClick={()=>setPage(page+1)}>{t('التالي','Next')}</button></div>}</section>
  })}
  {!count&&!memberLoading&&!memberWarning&&auth.state!=='loading'&&<section className="globalEmpty"><h2>{t('مفيش نتائج مطابقة','No matching results')}</h2><p>{t('جرّب كلمة أقصر أو غيّر نوع البحث.','Try a shorter term or another result type.')}</p></section>}
  </>}

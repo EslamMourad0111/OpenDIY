@@ -6,7 +6,7 @@ document.documentElement.lang=t('ar','en');document.documentElement.dir=t('rtl',
 document.body.classList.toggle('light',(localStorage.diyTheme||'').includes('light'));
 const root=createRoot(document.querySelector('#root'));
 const url=new URLSearchParams(location.search);
-const fail=t('تعذّر تنفيذ الطلب. راجع إعدادات الرسائل.','Unable to complete your request. Check your messaging settings.');
+const fail=t('تعذّر تنفيذ الطلب. حاول تاني.','Unable to complete your request. Please try again.');
 const profile='profile.html?lang='+t('ar','en');
 function Chat({sb,user}){
  const [threads,setThreads]=useState([]),[selected,setSelected]=useState(''),[messages,setMessages]=useState([]),[body,setBody]=useState(''),[status,setStatus]=useState(''),[sending,setSending]=useState(false),[loading,setLoading]=useState(false),[history,setHistory]=useState([]),[older,setOlder]=useState(false);
@@ -48,15 +48,15 @@ function Chat({sb,user}){
  return <View style={{gap:20}}>
  <header className="memberNav"><a href="./"><b>OPEN<span style={{color:'#d71934'}}>DIY</span></b></a><a href={"search.html?lang="+t("ar","en")}>{t('البحث','Search')}</a><a href={profile}>{t('ملفي','My profile')}</a><a href={'chat.html?'+new URLSearchParams({...url.get('u')&&{u:url.get('u')},lang:t('en','ar')})}>{t('EN','AR')}</a><button type="button" data-drawer aria-label={t("القائمة","Menu")}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></header>
  <h1>{t('الرسائل الخاصة','Messages')}</h1>
- {!user?<article><p>{t('سجّل دخولك عشان تستخدم الرسائل.','Sign in to use messages.')}</p><a className="memberPrimary" href="./">{t('تسجيل الدخول من الورشة','Sign in from workshop')}</a></article>:<>
- <p>{t('تقدر تبدأ محادثة من ملف عضو وافق على استقبال الرسائل.','Start a conversation from a member profile that accepts messages.')} <a className="memberOutline" href={memberLink()}>{t('ابحث عن عضو','Find a member')}</a></p>
+ {!user?<article><p>{t('سجّل دخولك عشان تستخدم الرسائل.','Sign in to use messages.')}</p><a className="memberPrimary" href="/vision.html?signin=1">{t('تسجيل الدخول من الورشة','Sign in from workshop')}</a></article>:<>
+ <p>{t('تقدر تبدأ محادثة من ملف أي عضو.','Start a conversation from any member profile.')} <a className="memberOutline" href={memberLink()}>{t('ابحث عن عضو','Find a member')}</a></p>
  <div className="chatLayout">
  <aside className="chatInbox" aria-label={t('المحادثات','Conversations')}>{threads.length?threads.map(x=><button disabled={sending} key={x.thread_id} className={selected===x.thread_id?'current':''} onClick={()=>{setSelected(x.thread_id);setStatus('')}}><b>{x.display_name||x.username}</b><small dir="ltr">@{x.username}</small><span>{x.last_body||t('محادثة جديدة','New conversation')}</span></button>):<p>{t('لسه مفيش محادثات.','No conversations yet.')}</p>}</aside>
  <section className="chatThread">{active?<><div className="chatHeading"><a href={memberLink(active.username)}><b>{active.display_name||active.username}</b> <small dir="ltr">@{active.username}</small></a><button onClick={block}>{active.is_blocked?t('إلغاء الحظر','Unblock'):t('حظر','Block')}</button></div>
  <div className="chatMessages" role="log" aria-label={t('الرسائل','Messages')}>{older&&<button onClick={more}>{t('رسائل أقدم','Load older messages')}</button>}
  {!all.length&&<p>{loading?t('جاري التحميل…','Loading…'):t('ابدأ المحادثة برسالة.','Start the conversation with a message.')}</p>}
  {all.map(m=><div key={m.id} className={'chatBubble '+(m.mine?'mine':'other')}><div dir="auto">{m.body}</div><time dateTime={m.created_at}>{new Date(m.created_at).toLocaleString(t('ar-EG','en-GB'),{dateStyle:'short',timeStyle:'short'})}</time></div>)}<span ref={bottom}/></div>
- {active.can_send?<form className="chatComposer" onSubmit={send}><label htmlFor="message">{t('رسالتك','Your message')}</label><div><textarea id="message" dir="auto" value={body} onChange={e=>setBody(e.target.value)} maxLength={2000} required placeholder={t('اكتب رسالة…','Write a message…')}/><button className="memberPrimary" disabled={sending||!body.trim()}>{sending?t('جاري الإرسال','Sending'):t('إرسال','Send')}</button></div></form>:<p>{t('الإرسال غير متاح. راجع إعدادات الخصوصية أو الحظر.','Sending is unavailable. Check privacy or block settings.')}</p>}</>:<p>{t('اختار محادثة أو ابدأ واحدة جديدة.','Choose a conversation or start a new one.')}</p>}
+ {active.can_send?<form className="chatComposer" onSubmit={send}><label htmlFor="message">{t('رسالتك','Your message')}</label><div><textarea id="message" dir="auto" value={body} onChange={e=>setBody(e.target.value)} maxLength={2000} required placeholder={t('اكتب رسالة…','Write a message…')}/><button className="memberPrimary" disabled={sending||!body.trim()}>{sending?t('جاري الإرسال','Sending'):t('إرسال','Send')}</button></div></form>:<p>{t('الإرسال غير متاح. راجع الحظر.','Sending is unavailable. Check block settings.')}</p>}</>:<p>{t('اختار محادثة أو ابدأ واحدة جديدة.','Choose a conversation or start a new one.')}</p>}
  </section></div>
  <div role="status">{status}</div></>}
  </View>

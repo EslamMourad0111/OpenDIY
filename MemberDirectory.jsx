@@ -10,7 +10,7 @@ export const memberLink=(handle='')=>valid(key(handle))?(reserved.has(key(handle
 export const followingLink=()=> '/members.html?following=1&lang='+t('ar','en');
 localStorage.setItem('diyLanguage',JSON.stringify(t('ar','en')));localStorage.opendiyLang=t('ar','en');
 const failure=t('تعذّر الاتصال بدليل الأعضاء. حاول مرة تانية.','Could not connect to the member directory. Try again.');
-const chatFailure=t('المراسلة غير متاحة. راجع إعدادات الرسائل.','Messaging unavailable. Check your message settings.');
+const chatFailure=t('المراسلة غير متاحة. حاول مرة تانية.','Messaging unavailable. Please try again.');
 function ownURL(handle){
  if(valid(handle)&&new URLSearchParams(location.search).get('settings')!=='1')history.replaceState(null,'',memberLink(handle));
 }
@@ -34,13 +34,28 @@ export function Portrait({member,photo}){
  const [failed,fail]=useState('');
  return <span className="memberInitial" aria-hidden="true">{photo&&photo!==failed?<img alt="" src={photo} onError={()=>fail(photo)}/>:Array.from(member.display_name||member.username)[0]?.toUpperCase()}</span>
 }
+function PhotoLink({sb}){
+ const [msg,setMsg]=useState(''),[busy,setBusy]=useState(false);
+ async function share(enabled){
+ if(!confirm(enabled?t('أي حد معاه الرابط هيشوف صورتك واسم المستخدم. تنسخ الرابط بالصورة؟','Anyone with the link can see your photo and username. Copy photo link?'):t('توقف رابط الصورة الحالي؟','Disable your current photo link?')))return;
+ setBusy(true);setMsg('');
+ try{
+ const {data,error}=await sb.rpc('share_opendiy_photo',{enabled});if(error)throw error;
+ if(!enabled){setMsg(t('تم إيقاف الرابط.','Link disabled.'));return}
+ if(!data)throw Error();
+ const link='https://opendiy-share.mo-heikal.chatgpt.site/p/'+data;
+ try{await navigator.clipboard.writeText(link);setMsg(t('تم نسخ الرابط بالصورة','Photo link copied'))}catch{setMsg(link)}
+ }catch(e){setMsg(e.message?.includes('NO_PHOTO')?t('ارفع صورة للملف الأول.','Upload a profile photo first.'):failure)}finally{setBusy(false)}
+ }
+ return <><button className="memberPrimary" disabled={busy} onClick={()=>share(true)}>{t('مشاركة بالصورة','Share with photo')}</button><button className="memberOutline" disabled={busy} onClick={()=>share(false)}>{t('إيقاف رابط الصورة','Disable photo link')}</button><span style={{overflowWrap:'anywhere'}} role="status">{msg}</span></>
+}
 function OwnerIdentity({sb,directory}){
  const [followers,setFollowers]=useState(null),[copy,setCopy]=useState('');
  const handle=directory.username;
  useEffect(()=>{let live=true;sb.rpc('member_follow_state',{handle}).then(({data})=>{if(live)setFollowers(data?.[0]?.followers??null)});return()=>{live=false}},[handle,sb]);
  return <section className="profileIdentity"><div className="handle"><bdi dir="ltr">@{handle}</bdi>{followers!=null&&<> · {followers} {t('متابع',followers===1?'follower':'followers')}</>}</div>
- <div className="memberActions"><a className="memberOutline" href={'/profile.html?settings=1&lang='+t('ar','en')}>{t('تعديل الملف','Edit profile')}</a><button className="memberOutline" onClick={async()=>{const url=location.origin+memberLink(handle);try{await navigator.clipboard.writeText(url);setCopy(t('تم النسخ','Copied'))}catch{setCopy(url)}}}>{t('نسخ رابط الملف','Copy profile link')}</button><a className="memberOutline" href={followingLink()}>{t('المتابَعون','Following')}</a><span role="status">{copy}</span></div>
- {!directory.discoverable&&!directory.listed_name&&<p>{t('اسم المستخدم ظاهر للأعضاء. احفظ اسم العرض من الإعدادات عشان يقدروا يلاقوك بالاسم كمان.','Members can find your handle. Save a display name in settings to make that name searchable too.')}</p>}</section>
+ <div className="memberActions"><a className="memberOutline" href={'/profile.html?settings=1&lang='+t('ar','en')}>{t('تعديل الملف','Edit profile')}</a><button className="memberOutline" onClick={async()=>{const url=location.origin+memberLink(handle);try{await navigator.clipboard.writeText(url);setCopy(t('تم النسخ','Copied'))}catch{setCopy(url)}}}>{t('نسخ رابط الملف','Copy profile link')}</button><a className="memberOutline" href={followingLink()}>{t('المتابَعون','Following')}</a><PhotoLink sb={sb}/><span role="status">{copy}</span></div>
+ <p>{t('كل الأعضاء يقدروا يلاقوك بالاسم أو اسم المستخدم ويراسلوك، إلا في حالة الحظر.','Members can find you by name or username and message you unless blocked.')}</p></section>
 }
 function PasswordSettings({sb,user}){
  const [busy,setBusy]=useState(false),[status,setStatus]=useState('');
@@ -99,9 +114,9 @@ export function MemberSettings({sb,user,name,settings=false,profileBio='',onSave
  <section className="settingsCard"><h2>{t('تعديل اسم المستخدم','Edit username')}</h2><form className="memberForm" onSubmit={saveUsername}><label>{t('اسم المستخدم','Username')}<input name="username" dir="ltr" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={30} required defaultValue={directory.username}/></label><small dir="ltr">{location.origin+memberLink(directory.username)}</small><button className="memberPrimary" disabled={busy}>{t('حفظ اسم المستخدم','Save username')}</button></form></section>
  <section className="settingsCard"><h2>{t('تعديل النبذة','Edit bio')}</h2><form className="memberForm" onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const bio=String(f.get('bio')).trim();if(onSaveBio&&await onSaveBio(bio))setStatus(t('تم حفظ النبذة.','Bio saved.'));else setStatus(failure)}}><textarea name="bio" maxLength={2000} defaultValue={profileBio}/><button className="memberPrimary" disabled={busy}>{t('حفظ النبذة الخاصة','Save private bio')}</button></form></section></>}
  {section==='password'&&<PasswordSettings sb={sb} user={user}/>}
- {section==='privacy'&&<section className="settingsCard"><h2>{t('الخصوصية','Privacy')}</h2><form className="memberForm" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);saveFields({share_avatar:f.has('share_avatar'),share_cover:f.has('share_cover'),...directory.discoverable&&{allow_messages:f.has('allow_messages'),bio:String(f.get('bio')).trim()}})}}>
+ {section==='privacy'&&<section className="settingsCard"><h2>{t('الخصوصية','Privacy')}</h2><form className="memberForm" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);saveFields({share_avatar:f.has('share_avatar'),share_cover:f.has('share_cover'),...directory.discoverable&&{bio:String(f.get('bio')).trim()}})}}>
  {['share_avatar','share_cover'].map((id,i)=><label key={id} className="memberCheck"><input type="checkbox" name={id} defaultChecked={directory[id]}/>{i?t('عرض الغلاف لأعضاء المجتمع','Show my cover to members'):t('عرض صورتي للأعضاء في البحث والملف','Show my uploaded photo in member search and on my profile')}</label>)}
- {directory.discoverable&&<><label className="memberCheck"><input type="checkbox" name="allow_messages" defaultChecked={directory.allow_messages}/>{t('السماح برسائل الأعضاء','Allow messages from members')}</label>
+ <p>{t('البحث والمراسلة متاحين لكل الأعضاء. تقدر تحظر عضو من المحادثة.','All members can search and message each other. You can block someone in chat.')}</p>{directory.discoverable&&<>
  <label>{t('النبذة العامة','Public bio')}<textarea name="bio" maxLength={500} defaultValue={directory.bio}/></label></>}
  <small>{t('البريد والموبايل والعمر والمشاريع الخاصة مش بيظهروا للأعضاء.','Email, phone, age and private projects stay private.')}</small><button className="memberPrimary" disabled={busy}>{t('حفظ الخصوصية','Save privacy')}</button></form></section>}
  <div role="status">{busy?t('جاري الحفظ…','Saving…'):status}</div></section>
@@ -150,8 +165,8 @@ function Profile({sb,member}){
  {member.bio&&<p>{member.bio}</p>}
  <div className="memberActions">
  {state&&!state.is_own&&<button className={state.following?'memberOutline':'memberPrimary'} disabled={busy} aria-pressed={state.following} onClick={follow}>{state.following?t('إلغاء المتابعة','Unfollow'):t('متابعة','Follow')}</button>}
- {state&&!state.is_own&&member.allow_messages&&<InlineMessage sb={sb} member={member}/>}
- {state?.is_own&&<a className="memberPrimary" href={'profile.html?lang='+t('ar','en')}>{t('تعديل ملفي','Edit my profile')}</a>}
+ {member.allow_messages&&<InlineMessage sb={sb} member={member}/>}
+ {state?.is_own&&<PhotoLink sb={sb}/>}{state?.is_own&&<a className="memberPrimary" href={'profile.html?lang='+t('ar','en')}>{t('تعديل ملفي','Edit my profile')}</a>}
  <button className="memberOutline" onClick={async()=>{try{await navigator.clipboard.writeText(new URL(memberLink(member.username),location.href).href);setCopied(true)}catch{setStatus(t('انسخ الرابط من شريط العنوان.','Copy the address from your browser.'))}}}>{copied?t('تم النسخ','Copied'):t('نسخ رابط الملف','Copy profile link')}</button>
  </div><div role="status">{status}</div></article>
  <section><h2>{t('المشاريع المنشورة','Published projects')}</h2>{projects===null?<p>{t('جاري التحميل…','Loading…')}</p>:projects.length?<Projects projects={projects}/>:<p>{t('لسه مفيش مشاريع منشورة.','No published projects yet.')}</p>}</section></>
@@ -170,7 +185,7 @@ export function Directory({sb,user}){
  },[user,handle]);
  return <View style={{gap:20}}>
  <header className="memberNav"><a href="./"><b>OPEN<span style={{color:'#d71934'}}>DIY</span></b></a><a href={'search.html?lang='+t('ar','en')}>{t('البحث','Search')}</a><a href={followingLink()}>{t('المتابَعون','Following')}</a><a href={'profile.html?lang='+t('ar','en')}>{t('ملفي الشخصي','My profile')}</a><a href={handle?memberLink(handle)+(memberLink(handle).includes('?')?'&':'?')+'lang='+t('en','ar'):'/members.html?following=1&lang='+t('en','ar')}>{t('EN','AR')}</a><button type="button" data-drawer aria-label={t("القائمة","Menu")}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></header>
- <main>{!user?<article><h1>{t('مجتمع OpenDIY','OpenDIY community')}</h1><p>{t('سجّل دخولك عشان تشوف ملفات الأعضاء وتتابعهم.','Sign in to view and follow member profiles.')}</p><a className="memberPrimary" href="./">{t('العودة للورشة وتسجيل الدخول','Go to workshop and sign in')}</a></article>:following?<Following sb={sb}/>:<>
+ <main>{!user?<article><h1>{t('مجتمع OpenDIY','OpenDIY community')}</h1><p>{t('سجّل دخولك عشان تشوف ملفات الأعضاء وتتابعهم.','Sign in to view and follow member profiles.')}</p><a className="memberPrimary" href="/vision.html?signin=1">{t('العودة للورشة وتسجيل الدخول','Go to workshop and sign in')}</a></article>:following?<Following sb={sb}/>:<>
  <a href={memberLink()}>{t('الرجوع للبحث','Back to member search')}</a>
  <div role="status">{status||(!results?t('جاري التحميل…','Loading…'):'')}</div>{results?.length===0&&<article>{t('الملف غير متاح.','This profile is unavailable.')}</article>}{results?.[0]&&<Profile sb={sb} member={results[0]}/>}</>}</main></View>
 }

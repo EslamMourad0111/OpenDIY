@@ -46,3 +46,10 @@ html[lang=ar] .storyCopy h2{font-size:clamp(22px,2vw,36px);line-height:1.55}
  #audience .btn{padding-inline:10px;font-size:13px;border-radius:10px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Keep a two-line heading without clipping either translation. */
+.storyTrack,.audienceContent{max-width:1860px}
+.storyTrack{grid-template-columns:minmax(0,56fr) minmax(0,44fr);column-gap:3%}
+.storyIntro{container-type:inline-size;min-width:0}
+.storyIntro h1,html[lang=ar] .storyIntro h1{max-width:none;font-size:min(9cqi,88px);text-wrap:balance}
+html[lang=ar] .storyIntro h1{font-size:min(8.5cqi,72px)}
+.storyIntro p{max-width:none}
