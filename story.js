@@ -1,41 +1,12 @@
 (() => {
- const track=document.querySelector('.storyTrack'), box=document.querySelector('#showcase'), cv=box.querySelector('canvas');
- const buttons=[...track.querySelectorAll('.chapterBar button')];
+ const box=document.querySelector('#showcase'), cv=box.querySelector('canvas');
  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
- let progress=0,yaw=0,render=()=>{},frame=0,angle=0;
- function draw(value){
-  progress=value;
-  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Math.round(value))));
-  render();
- }
- const pinned=()=>getComputedStyle(box.parentElement).position==='sticky';
- function follow(){
-  if(reduce.matches||!pinned())return;
-  const rect=track.getBoundingClientRect();
-  const value=Math.min(2,Math.max(0,-rect.top/Math.max(1,rect.height-innerHeight)*2));
-  if(progress!==value){cancelAnimationFrame(frame);draw(value)}
- }
- buttons.forEach((button,i)=>button.onclick=()=>{
-   if(pinned()&&!reduce.matches){
-     const top=track.getBoundingClientRect().top+scrollY+Math.max(0,track.offsetHeight-innerHeight)*i/2;
-     scrollTo({top,behavior:'smooth'});return;
-   }
-   cancelAnimationFrame(frame);
-   if(reduce.matches){draw(i);return}
-   const initial=progress,start=performance.now();
-   function tick(now){
-     const f=Math.min(1,Math.max(0,(now-start)/820));
-     draw(initial+(i-initial)*f*f*(3-2*f));if(f<1)frame=requestAnimationFrame(tick)
-   }
-   frame=requestAnimationFrame(tick)
- });
- addEventListener('scroll',follow,{passive:true});addEventListener('resize',follow);
- new ResizeObserver(follow).observe(track);follow();
+ let yaw=0,render=()=>{},angle=0;
  try{
  const T=window.THREE,gl=cv.getContext('webgl2',{alpha:true,antialias:true})||cv.getContext('webgl',{alpha:true,antialias:true});
  const scene=new T.Scene, root=new T.Group,cam=new T.OrthographicCamera(-5,5,4,-4,.1,90);
  const renderer=gl?new T.WebGLRenderer({canvas:cv,context:gl,alpha:true,antialias:true}):nh(cv,root,T);
- const parts=makeBuggy(T,root,!gl);
+ makeBuggy(T,root,!gl);
  scene.add(root,new T.HemisphereLight(0xffffff,0x7b7181,1.8));
  for(const [x,y,z,color,strength] of [[-4,6,4,0xffffff,2],[4,3,-5,0xe7efff,3],[-2,1,-3,0xff3546,1.2]]){
   const light=new T.DirectionalLight(color,strength);light.position.set(x,y,z);scene.add(light);
@@ -43,10 +14,8 @@
  renderer.setPixelRatio?.(Math.min(1.65,devicePixelRatio));
  let intro=reduce.matches?0:1;
  render=()=>{
-  const expansion=Math.sin(progress*Math.PI/2)**2;
-  for(const [g,v] of parts)g.position.copy(v).multiplyScalar(expansion*.91);
-  const a=-1.02+progress*1.04+yaw-intro*.52, el=.32+expansion*.29+intro*.13;
-  const target=.59+expansion*.83, radius=(8.1+expansion*5.1+intro*1.2)*Math.max(1,1.58/cam.aspect);
+  const a=-1.02+yaw-intro*.52, el=.32+intro*.13;
+  const target=.59, radius=(8.1+intro*1.2)*Math.max(1,1.58/cam.aspect);
   cam.top=radius*.286;cam.bottom=-cam.top;cam.right=cam.top*cam.aspect;cam.left=-cam.right;cam.updateProjectionMatrix();
   cam.position.set(radius*Math.sin(a)*Math.cos(el),target+radius*Math.sin(el),radius*Math.cos(a)*Math.cos(el));cam.lookAt(0,target,0);
   renderer.render(scene,cam);

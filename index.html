@@ -1,44 +1,137 @@
 <!doctype html>
-<html data-pages lang="ar" dir="rtl">
+<html lang="ar" dir="rtl">
+
 <head>
-<meta charset="utf-8">
-<meta name="version" content="19.0">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OpenDIY — ورشة تفاعلية ثلاثية الأبعاد</title>
-<meta name="theme-color" content="#0a0a0c">
-<meta name="description" content="Take five machines apart in 3D. Inspect the suspension of an RC buggy, follow a robot arm and draw with a kinetic sand table.">
-<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
-<link rel="stylesheet" href="workshop.css?v=19.0">
-<link rel="stylesheet" href="auth.css?v=33">
-<style>#root{display:contents}.sort19{max-width:100%;font-size:14px}.lesson progress{display:block;width:100%;height:6px;margin:10px 0;accent-color:var(--r)}
-#nav #accountSettings65{display:none}#nav.open #accountSettings65:not([hidden]){display:flex;align-items:center;justify-content:flex-start} @media(min-width:1201px){#nav.open #accountSettings65:not([hidden]){position:absolute;top:calc(100% + 66px);inset-inline-end:var(--pad);min-width:155px;padding:14px 20px;border:1px solid var(--line);border-radius:10px;background:var(--ink);box-shadow:0 12px 36px #0003}}
-html[lang=ar] .helpEn,html[lang=en] .helpAr,#intro #cat{display:none!important}
-#intro .welcome{grid-area:auto;font-size:clamp(13px,1.15vw,17px);line-height:1.5;font-weight:700;margin:12px 0;color:inherit}
-#intro .welcome b{color:var(--r);display:block;font-size:13px;margin-bottom:4px}
-#intro .welcome span{display:block}
-#rotorControls{margin:10px 0}#spinRotors[aria-pressed=true]{border-color:var(--r);color:var(--r)}
-#nav{overflow-y:auto;max-height:calc(100dvh - 70px)}
-@media(min-width:1100px){header #nav{gap:clamp(8px,1vw,18px)}header #nav button{font-size:clamp(11px,.87vw,14px);white-space:nowrap}}
-@media(max-width:700px){#intro h1{font-size:clamp(30px,9vw,44px)}#intro .welcome{width:100%;text-align:center}}
-@media(min-width:1201px){header #nav{overflow:visible;gap:clamp(8px,.85vw,19px)}header #nav button{font-size:clamp(12px,.91vw,15px)}}
-@media(min-width:1201px) and (max-width:1480px){header{padding-inline:2%}header .brand svg{width:120px}header .tools{gap:6px}}
-</style><link rel="stylesheet" href="/motion.css?v=32"><link rel="stylesheet" href="/shell.css?v=32"></head>
-<body>
-<noscript><p>فعّل JavaScript لعرض الورشة. <a href="community.html#waitlist">قائمة الانتظار</a></p></noscript>
-<div id="root"></div>
-<script src="js/three.min.js"></script>
-<script src="/motion.js?v=32"></script>
-<script src="react-workshop.js?v=34"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script><script src="/shell.js?v=34"></script>
-<script src="auth.js?v=33"></script>
+  <link rel="canonical" href="https://opendiy.net/">
+  <meta charset="utf-8">
 <script>
-function welcome(){
-const cat=document.querySelector('#intro #cat');
-if(!cat)return;
-const el=document.createElement('div');el.className='welcome';
-el.innerHTML='<div class="helpAr"><b>مجتمع OpenDIY</b><span>استكشف المجسّمات واتعلّم تصنع مشروعك بنفسك</span></div><div class="helpEn"><b>OpenDIY Community</b><span>Explore interactive models and learn to build your own.</span></div>';
-cat.before(el)
-}
-window.addEventListener('load',welcome)
-</script><script src="global-nav.js?v=29"></script></body></html>
+ // Preserve workshop deep links, sign-in and recovery links from earlier versions.
+ (() => {
+   function routeLegacy() {
+     const q = new URLSearchParams(location.search);
+     if (['model','split','waitlist','signin','signup','account','auth','code','token_hash','error_description'].some(k => q.has(k))
+         || /^#(workshop|market|diy|projects|waitlist|home)$/.test(location.hash)
+         || /[&#](access_token|error|type|refresh_token)=/.test(location.hash)) {
+       location.replace('/vision.html' + location.search + location.hash);
+     }
+   }
+   routeLegacy();
+   addEventListener('hashchange', routeLegacy);
+ })();
+</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title  data-ar="مجتمع OpenDIY" data-en="OpenDIY Community">مجتمع OpenDIY</title>
+  <meta name="theme-color" content="#0a0a0c">
+  <meta name="description" data-ar="المشروع عبارة عن مجتمع تعليمي منتج، ويقوم على ثقافة المصدر المفتوح (Open Source)، والتعلّم بالتطبيق، وصناعة أفكار حقيقية يمكن استخدامها وإنتاجها على أرض الواقع، وفق ثقافة «اصنعها بنفسك (DIY)»." data-en="OpenDIY brings people together to learn by doing. We share open-source designs and use do-it-yourself (DIY) methods to turn ideas into things people can build and use." content="المشروع عبارة عن مجتمع تعليمي منتج، ويقوم على ثقافة المصدر المفتوح (Open Source)، والتعلّم بالتطبيق، وصناعة أفكار حقيقية يمكن استخدامها وإنتاجها على أرض الواقع، وفق ثقافة «اصنعها بنفسك (DIY)».">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="stylesheet" href="community.css?v=18.1">
+<style>@media(min-width:961px) and (max-width:1350px){header nav{gap:1vw}header nav a{font-size:13px}header{padding-inline:3%}}</style><link rel="stylesheet" href="/shell.css?v=32"><link rel="stylesheet" href="story.css?v=35"></head>
+
+<body>
+  <a class="skip" href="#main" data-ar="تخطّ إلى المحتوى" data-en="Skip to content">تخطّ إلى المحتوى</a>
+
+  <header>
+    <a class="brand" href="/" aria-label="OpenDIY">
+      <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="60 50 720 140">
+        <path transform="matrix(1,0,0,-1,128.7736,94.5889)"
+          d="M0 0C-4.89 2.824-9.78 2.824-14.671 0L-26.788-6.997C-31.678-9.821-34.124-14.057-34.124-19.704V-32.526C-34.124-38.173-31.678-42.409-26.788-45.233L-14.671-52.23C-9.78-55.054-4.89-55.054 0-52.23L12.118-45.233C17.008-42.409 19.453-38.173 19.453-32.526V-19.704C19.453-14.057 17.008-9.821 12.118-6.997ZM-16.505 37.06C-10.392 40.589-4.279 40.589 1.834 37.059L6.429 34.406V3.071L32.9-12.212 51.959-1.209V-49.764C51.959-56.823 48.902-62.117 42.789-65.646L1.834-89.29C-4.279-92.819-10.392-92.819-16.505-89.29L-57.46-65.646C-63.573-62.117-66.629-56.823-66.629-49.764V-2.466C-66.629 4.592-63.573 9.886-57.46 13.416Z"
+          fill="#18191d" fill-rule="evenodd" />
+        <g id="Removable_block">
+          <path transform="matrix(1,0,0,-1,161.6735,51.765794)" d="M0 0 19.434-11.222 0-22.444-19.434-11.222Z"
+            fill="#df1b29" />
+          <path transform="matrix(1,0,0,-1,140.55,65.918598)" d="M0 0 19.434-11.222V-33.666L0-22.444Z" fill="#df1b29" />
+          <path transform="matrix(1,0,0,-1,163.3634,77.140399)" d="M0 0 19.434 11.222V-11.222L0-22.444Z"
+            fill="#df1b29" />
+        </g>
+        <path transform="matrix(1,0,0,-1,224.0912,87.8806)"
+          d="M0 0V-31.765H16.941C28.059-31.765 33.882-25.941 33.882-15.882 33.882-5.824 28.059 0 16.941 0ZM-29.647 24.353H21.176C48.176 24.353 63.529 8.894 63.529-15.882 63.529-41.824 48.176-56.118 21.176-56.118H0V-90H-29.647Z"
+          fill="#18191d" fill-rule="evenodd" />
+        <path transform="matrix(1,0,0,-1,299.2676,63.527605)"
+          d="M0 0H81.529V-24.353H29.647V-45H75.176V-68.824H29.647V-90H82.588V-104.572L65.647-114.353H0Z"
+          fill="#18191d" />
+        <path transform="matrix(1,0,0,-1,395.6206,63.527605)"
+          d="M0 0H28.059L70.941-63.529V0H99.529V-114.353H71.471L28.588-50.824V-114.353H0Z" fill="#18191d" />
+        <path transform="matrix(1,0,0,-1,543.8559,88.93941)"
+          d="M0 0V-63.529H12.706C30.706-63.529 41.294-54 41.294-31.765 41.294-9.529 30.706 0 12.706 0ZM-29.647 15.631-12.706 25.412H13.765C50.823 25.412 72 5.824 72-31.765 72-69.353 50.823-88.941 13.765-88.941H-29.647Z"
+          fill="#df1b29" fill-rule="evenodd" />
+        <path transform="matrix(1,0,0,-1,0,240)" d="M628.562 176.472H658.209V62.119005H628.562Z" fill="#df1b29" />
+        <path transform="matrix(1,0,0,-1,667.7382,63.527605)"
+          d="M0 0H32.824L55.059-43.941 77.294 0H110.118L69.882-70.941V-104.572L52.941-114.353H40.235V-70.941Z"
+          fill="#df1b29" />
+      </svg>
+    </a>
+
+    <nav id="nav" aria-label="OpenDIY"><a href="/" class="here" aria-current="page" data-ar="مجتمع OpenDIY" data-en="OpenDIY Community">مجتمع OpenDIY</a>
+<a href="/vision.html" data-ar="الرؤية" data-en="Vision">الرؤية</a>
+<a href="/vision.html#workshop" data-ar="3D Workshop" data-en="3D Workshop">3D Workshop</a>
+<a href="/vision.html#market" data-ar="السوق" data-en="Marketplace">السوق</a>
+<a href="courses.html" data-ar="الكورسات والمحتوى" data-en="Courses &amp; content">الكورسات والمحتوى</a>
+<a href="help.html" data-ar="المساعدة" data-en="Help">المساعدة</a>
+<a href="/vision.html?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a><button id="themeSwitch" type="button" aria-label="تبديل المظهر">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+        <span data-ar="المظهر الفاتح" data-en="Light mode">المظهر الفاتح</span>
+      </button>
+    </nav>
+
+    <div class="tools">
+      <button id="langSwitch" type="button" dir="ltr" lang="en" aria-label="Switch to English"
+        title="Switch to English"><img src="assets/flags/us.svg" alt="" width="20" height="15">EN</button>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+ <section class="storyTrack" id="top">
+  <div class="storyIntro">
+   <div class="eyebrow" data-ar="مجتمع OpenDIY" data-en="OpenDIY Community">مجتمع OpenDIY</div>
+   <h1 dir="auto" data-ar="OpenDIY – مجتمع تعليمي منتج" data-en="OpenDIY – A community that learns by making">OpenDIY – مجتمع تعليمي منتج</h1>
+   <p  data-ar="المشروع عبارة عن مجتمع تعليمي منتج، ويقوم على ثقافة المصدر المفتوح (Open Source)، والتعلّم بالتطبيق، وصناعة أفكار حقيقية يمكن استخدامها وإنتاجها على أرض الواقع، وفق ثقافة «اصنعها بنفسك (DIY)»." data-en="OpenDIY brings people together to learn by doing. We share open-source designs and use do-it-yourself (DIY) methods to turn ideas into things people can build and use.">المشروع عبارة عن مجتمع تعليمي منتج، ويقوم على ثقافة المصدر المفتوح (Open Source)، والتعلّم بالتطبيق، وصناعة أفكار حقيقية يمكن استخدامها وإنتاجها على أرض الواقع، وفق ثقافة «اصنعها بنفسك (DIY)».</p>
+  </div>
+  <div class="storyFrame">
+   <figure id="showcase"><span dir="ltr">OD / 01 &nbsp; + &nbsp; RC BUGGY</span><canvas aria-label="OpenDIY RC Buggy"></canvas><img src="assets/images/rc-buggy.webp" alt="RC Buggy"><figcaption data-ar="اسحب لتدوير السيارة" data-en="Drag to rotate the buggy"></figcaption></figure>
+
+  </div>
+  <div class="storyCopy">
+   <section id="roles">
+    <h2  data-ar="يتيح المشروع لأي فرد الانضمام بصفته:" data-en="Anyone can join the community as a:">يتيح المشروع لأي فرد الانضمام بصفته:</h2>
+    <ul class="roles"><li><strong  data-ar="متعلمًا:" data-en="Learner:">متعلمًا:</strong> <span  data-ar="يتعلم كيف يكون شخصًا منتجًا." data-en="Learn how to make things yourself.">يتعلم كيف يكون شخصًا منتجًا.</span></li><li><strong  data-ar="مشتريًا:" data-en="Buyer:">مشتريًا:</strong> <span  data-ar="يستفيد من المحتوى التعليمي ومكوّنات المشروعات والمشروعات الجاهزة." data-en="Find learning materials, project components and finished builds.">يستفيد من المحتوى التعليمي ومكوّنات المشروعات والمشروعات الجاهزة.</span></li><li><strong  data-ar="منشئًا للمشروعات:" data-en="Project creator:">منشئًا للمشروعات:</strong> <span  data-ar="يشارك إنتاجه وخبراته." data-en="Share what you make and what you learn along the way.">يشارك إنتاجه وخبراته.</span></li><li><strong  data-ar="بائعًا:" data-en="Seller:">بائعًا:</strong> <span  data-ar="يعرض مكوّنات وأدوات الـ DIY." data-en="Offer DIY components and tools.">يعرض مكوّنات وأدوات الـ DIY.</span></li></ul>
+    <p  data-ar="ويسهم المشروع في تعزيز التعلّم العملي، وتبادل المعرفة، والمشاركة المجتمعية." data-en="The community encourages hands-on learning, knowledge sharing and participation.">ويسهم المشروع في تعزيز التعلّم العملي، وتبادل المعرفة، والمشاركة المجتمعية.</p>
+    <p class="statement" data-ar="من متعلم إلى صانع، ومن صانع إلى مساهم في مجتمع منتج." data-en="Start as a learner, become a maker, then help others make things too.">من متعلم إلى صانع، ومن صانع إلى مساهم في مجتمع منتج.</p>
+   </section>
+   <section id="open-source"><h2  data-ar="المصدر المفتوح (Open Source)" data-en="Open source">المصدر المفتوح (Open Source)</h2><p  data-ar="يعني أن البرنامج أو المحتوى التعليمي أو أي مشروع رقمي أو ملموس يكون متاحًا للجميع لاستخدامه، بالإضافة إلى إمكانية الاطلاع على طريقة صنعه، والتعديل عليه، ومشاركته بحرية مع الآخرين، دون قيود." data-en="An open-source program, learning resource or digital or physical project is available for everyone to use. Anyone can see how it was made, modify it and share it freely with others.">يعني أن البرنامج أو المحتوى التعليمي أو أي مشروع رقمي أو ملموس يكون متاحًا للجميع لاستخدامه، بالإضافة إلى إمكانية الاطلاع على طريقة صنعه، والتعديل عليه، ومشاركته بحرية مع الآخرين، دون قيود.</p></section>
+   <section id="diy"><h2  data-ar="اصنعها بنفسك (DIY)" data-en="Do it yourself (DIY)">اصنعها بنفسك (DIY)</h2><p  data-ar="هو اختصار للعبارة الإنجليزية Do It Yourself، والتي تعني بالعربية «افعلها بنفسك» أو «اصنعها بنفسك». ببساطة شديدة، يشير هذا المصطلح إلى قيام الشخص العادي ببناء الأشياء احترافية أو إصلاحها أو تعديلها بنفسه ، بدلًا من شرائها جاهزة أو الاستعانة بحرفي أو مختص للقيام بالمهمة." data-en="DIY stands for Do It Yourself. It means that anyone can build, repair or modify things at home to a professional standard instead of buying them ready-made or hiring a specialist to do the job.">هو اختصار للعبارة الإنجليزية Do It Yourself، والتي تعني بالعربية «افعلها بنفسك» أو «اصنعها بنفسك». ببساطة شديدة، يشير هذا المصطلح إلى قيام الشخص العادي ببناء الأشياء احترافية أو إصلاحها أو تعديلها بنفسه ، بدلًا من شرائها جاهزة أو الاستعانة بحرفي أو مختص للقيام بالمهمة.</p></section>
+  </div>
+ </section>
+ <section id="audience" class="section band">
+  <div class="audienceContent">
+   <div class="section-head"><h2  data-ar="جمهور المجتمع المستهدف :" data-en="Who is the community for?">جمهور المجتمع المستهدف :</h2><p  data-ar="ثقافة DIY والمصدر المفتوح تتجاوز حدود التعليم التقليدي. من التالي" data-en="DIY and open-source practices take learning beyond the classroom. Here are some of the people who can take part.">ثقافة DIY والمصدر المفتوح تتجاوز حدود التعليم التقليدي. من التالي</p></div>
+   <ul class="examples"><li  data-ar="شاب يتعلم الإلكترونيات والروبوتات." data-en="A young person exploring electronics and robotics.">شاب يتعلم الإلكترونيات والروبوتات.</li><li  data-ar="طالبًا جامعيًا ينفذ مشروع تخرجه." data-en="A university student working on a graduation project.">طالبًا جامعيًا ينفذ مشروع تخرجه.</li><li  data-ar="شابًا يتعلم البرمجة ويصنع تطبيقًا." data-en="Someone learning to code by building an app.">شابًا يتعلم البرمجة ويصنع تطبيقًا.</li><li  data-ar="هاويًا يريد تصنيع أدوات أو إصلاح أجهزة." data-en="A hobbyist who wants to make tools or repair devices.">هاويًا يريد تصنيع أدوات أو إصلاح أجهزة.</li><li  data-ar="شخصًا يريد تعلم حرفة أو مهارة جديدة." data-en="Someone learning a new craft or skill.">شخصًا يريد تعلم حرفة أو مهارة جديدة.</li><li  data-ar="صاحب فكرة يريد تحويلها إلى نموذج أولي (Prototype)." data-en="An inventor turning an idea into a prototype.">صاحب فكرة يريد تحويلها إلى نموذج أولي (Prototype).</li></ul>
+   <ul class="groups"><li><strong  data-ar="طلاب المدارس :" data-en="School students:">طلاب المدارس :</strong> <span  data-ar="من يريدون تعلم البرمجة والإلكترونيات والروبوتات والعلوم من خلال التجربة وصناعة المشروعات." data-en="Learn programming, electronics, robotics and science through experiments and hands-on projects.">من يريدون تعلم البرمجة والإلكترونيات والروبوتات والعلوم من خلال التجربة وصناعة المشروعات.</span></li><li><strong  data-ar="طلاب الجامعات والمعاهد :" data-en="University and institute students:">طلاب الجامعات والمعاهد :</strong> <span  data-ar="طلاب الهندسة والحاسبات والتصميم والتخصصات العلمية، ممن يحتاجون إلى تنفيذ مشروعات حقيقية او نماذج اولية" data-en="Turn coursework in engineering, computing, design and science into working projects or prototypes.">طلاب الهندسة والحاسبات والتصميم والتخصصات العلمية، ممن يحتاجون إلى تنفيذ مشروعات حقيقية او نماذج اولية</span></li><li><strong  data-ar="الهواة وصنّاع المشروعات (Makers) :" data-en="Hobbyists and makers:">الهواة وصنّاع المشروعات (Makers) :</strong> <span  data-ar="المهتمون بالإلكترونيات والطباعة ثلاثية الأبعاد والميكانيكا والنجارة والبرمجة والأتمتة." data-en="Explore electronics, 3D printing, mechanics, woodworking, programming and automation.">المهتمون بالإلكترونيات والطباعة ثلاثية الأبعاد والميكانيكا والنجارة والبرمجة والأتمتة.</span></li><li><strong  data-ar="أصحاب الأفكار والمشروعات الصغيرة :" data-en="Inventors and small business owners:">أصحاب الأفكار والمشروعات الصغيرة :</strong> <span  data-ar="من لديهم أفكار يريدون تحويلها إلى منتجات قابلة للاستخدام أو الإنتاج أو البيع." data-en="Turn ideas into products people can use, manufacture or sell.">من لديهم أفكار يريدون تحويلها إلى منتجات قابلة للاستخدام أو الإنتاج أو البيع.</span></li><li><strong  data-ar="المعلمون والمدربون والمؤسسات التعليمية :" data-en="Teachers, trainers and educational institutions:">المعلمون والمدربون والمؤسسات التعليمية :</strong> <span  data-ar="من يريدون تقديم تعليم تطبيقي، ومشاركة المواد التعليمية، والاستفادة من المشروعات الجاهزة." data-en="Teach through practice, share educational resources and put ready-made projects to use.">من يريدون تقديم تعليم تطبيقي، ومشاركة المواد التعليمية، والاستفادة من المشروعات الجاهزة.</span></li></ul>
+   <div class="actions" id="waitlist"><a href="/vision.html?waitlist=1" class="btn primary" data-ar="انضم لقائمة الانتظار" data-en="Join the waitlist">انضم لقائمة الانتظار</a><a href="/vision.html#workshop" class="btn" dir="ltr" data-ar="3D Workshop" data-en="3D Workshop">3D Workshop</a></div>
+  </div>
+ </section>
+</main>
+
+  <footer>
+    <div class="foot-brand">
+      <bdi>opendiy.net</bdi>
+      <span data-ar="تعلّم بالتطبيق · اصنع معًا" data-en="Learn by doing · Make together">تعلّم بالتطبيق · اصنع معًا</span>
+    </div>
+    <div class="foot-links"><a href="/" class="here" aria-current="page" data-ar="مجتمع OpenDIY" data-en="OpenDIY Community">مجتمع OpenDIY</a>
+<a href="/vision.html" data-ar="الرؤية" data-en="Vision">الرؤية</a>
+<a href="/vision.html#workshop" data-ar="3D Workshop" data-en="3D Workshop">3D Workshop</a>
+<a href="/vision.html#market" data-ar="السوق" data-en="Marketplace">السوق</a>
+<a href="courses.html" data-ar="الكورسات والمحتوى" data-en="Courses &amp; content">الكورسات والمحتوى</a>
+<a href="help.html" data-ar="المساعدة" data-en="Help">المساعدة</a>
+<a href="/vision.html?waitlist=1" data-ar="قائمة الانتظار" data-en="Waitlist">قائمة الانتظار</a><a href="/privacy.html" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a></div>
+  </footer>
+
+  <script src="community.js?v=18.1"></script>
+<script src="global-nav.js?v=28"></script>
+<script src="js/three.min.js"></script><script src="story.js?v=35"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js"></script><script src="/shell.js?v=35"></script></body>
+
+</html>
+
+

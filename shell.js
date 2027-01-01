@@ -17,11 +17,11 @@
     const link=(href,a,b,cls='')=>'<a class="'+cls+'" href="'+href+'">'+t(a,b)+'</a>';
     const lang=t('ar','en');
     panel.innerHTML='<div class="drawerTop"><b id="drawerHeading">'+t('القائمة','Menu')+'</b><button autofocus aria-label="'+t('إغلاق','Close')+'" data-dismiss>×</button></div>'+
-    (member?link('/profile.html?lang='+lang,'ملفي الشخصي','My profile','drawerCTA'):link('/?signin=1&lang='+lang,'تسجيل الدخول','Sign in','drawerCTA')+link('/?signup=1&lang='+lang,'إنشاء حساب','Create account'))+
-    link('/','الرئيسية','Home')+link('/community.html','مجتمع OpenDIY','OpenDIY Community')+
-    link('/#workshop','3D Workshop','3D Workshop')+link('/courses.html','الكورسات والمحتوى','Courses & content')+
-    link('/#market','السوق','Marketplace')+link('/search.html?lang='+lang,'البحث','Search')+
-    link('/?waitlist=1','انضم لقائمة الانتظار','Join the waitlist')+link('/help.html','مركز المساعدة','Help center')+
+    (member?link('/profile.html?lang='+lang,'ملفي الشخصي','My profile','drawerCTA'):link('/vision.html?signin=1&lang='+lang,'تسجيل الدخول','Sign in','drawerCTA')+link('/vision.html?signup=1&lang='+lang,'إنشاء حساب','Create account'))+
+    link('/','مجتمع OpenDIY','OpenDIY Community')+link('/vision.html','الرؤية','Vision')+
+    link('/vision.html#workshop','3D Workshop','3D Workshop')+link('/courses.html','الكورسات والمحتوى','Courses & content')+
+    link('/vision.html#market','السوق','Marketplace')+link('/search.html?lang='+lang,'البحث','Search')+
+    link('/vision.html?waitlist=1','انضم لقائمة الانتظار','Join the waitlist')+link('/help.html','مركز المساعدة','Help center')+
     '<div class="modes"><strong>'+t('المظهر','Appearance')+'</strong><div><button data-mode="light">'+t('فاتح','Light')+'</button><button data-mode="dark">'+t('داكن','Dark')+'</button></div></div>'+
     (member?link('/profile.html?settings=1&lang='+lang,'الإعدادات','Settings')+'<button class="exit">'+t('تسجيل الخروج','Log out')+'</button>':'')+'<output role="status"></output>';
     appearance();
@@ -66,7 +66,7 @@
       if(dest.includes('signin=1'))return window.OpenDIYAuth.open('signin');
       if(dest.includes('signup=1'))return window.OpenDIYAuth.open('signup');
       if(member&&dest.includes('profile.html'))await window.OpenDIYAuth.syncNow();
-      if(b.hash&&location.pathname==='/'&&new URL(dest).pathname==='/'){
+      if(b.hash&&location.pathname==='/vision.html'&&new URL(dest).pathname===location.pathname){
         document.querySelector('#nav [data-action="'+b.hash.slice(1)+'"]')?.click();return;
       }
       location.assign(dest);
